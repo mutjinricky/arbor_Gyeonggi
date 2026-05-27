@@ -42,7 +42,7 @@ export default function CsvUpload({ onClose, onIngested }) {
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <div>
             <div className="text-sm font-semibold text-slate-900">
-              충남 공공데이터 CSV 업로드
+              경북 공공데이터 CSV 업로드
             </div>
             <div className="text-xs text-slate-500">
               소나무숲 · 가로수길 · 도시공원 표준데이터 (EUC-KR / UTF-8 자동 감지)
@@ -68,7 +68,7 @@ export default function CsvUpload({ onClose, onIngested }) {
               {busy ? '파싱 중…' : 'CSV 파일을 선택하거나 클릭'}
             </div>
             <div className="mt-1 text-[11px] text-slate-500">
-              data.go.kr · alldam.chungnam.go.kr 에서 받은 원본 CSV를 그대로 올리세요
+              data.go.kr · 경북 데이터 포털에서 받은 원본 CSV를 그대로 올리세요
             </div>
           </label>
 
@@ -112,8 +112,8 @@ export default function CsvUpload({ onClose, onIngested }) {
 
           <div className="rounded-md border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
             지원 표준데이터: <br />
-            ① 충청남도 100대 소나무숲 (시군/읍면/리/번지/대상면적/주요명칭)<br />
-            ② 충청남도 가로수길정보표준데이터 (가로수길명/시군구/위도/경도 등)<br />
+            ① 산림청 100대 소나무숲 (시군/읍면/리/번지/대상면적/주요명칭)<br />
+            ② 경상북도 가로수길정보표준데이터 (가로수길명/시군구/위도/경도 등)<br />
             ③ 전국도시공원정보표준데이터 (공원명/소재지/공원유형 등)
           </div>
 
@@ -121,16 +121,44 @@ export default function CsvUpload({ onClose, onIngested }) {
             <div className="mb-1 font-semibold text-forest-800">
               🧪 시연용 샘플
             </div>
-            <a
-              href="/samples/demo_streets_chungnam.csv"
-              download
-              className="inline-flex items-center gap-1 text-forest-700 hover:underline"
-            >
-              📥 demo_streets_chungnam.csv
-            </a>
-            <span className="ml-1.5 text-slate-500">
-              — 충남 12개 가로수길 (곡교천 은행나무길 등)
-            </span>
+            <div className="flex flex-col gap-1">
+              <div>
+                <a
+                  href="/samples/demo_streets_gyeongbuk.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-forest-700 hover:underline"
+                >
+                  📥 demo_streets_gyeongbuk.csv
+                </a>
+                <span className="ml-1.5 text-slate-500">
+                  — 경북 12개 가로수길 (보문호 벚꽃길 등)
+                </span>
+              </div>
+              <div>
+                <a
+                  href="/samples/demo_pineforest_gyeongbuk.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-red-700 hover:underline"
+                >
+                  📥 demo_pineforest_gyeongbuk.csv
+                </a>
+                <span className="ml-1.5 text-slate-500">
+                  — 경북 16개 소나무숲 (금강송·곰솔 고위험)
+                </span>
+              </div>
+              <div>
+                <a
+                  href="/samples/demo_highrisk_streets_gyeongbuk.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-red-700 hover:underline"
+                >
+                  📥 demo_highrisk_streets_gyeongbuk.csv
+                </a>
+                <span className="ml-1.5 text-slate-500">
+                  — 경북 8개 고위험 가로수 (재선충·산불 위험 구간)
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 

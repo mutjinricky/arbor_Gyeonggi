@@ -1,9 +1,9 @@
-# DRYAD 충남 AI 수목관리 의사결정 대시보드
+# DRYAD 경북 AI 수목관리 의사결정 대시보드
 
-> 충남 1,602개 수목관리 대상의 위험도를 6개 공공데이터로 자동 산출하여,
+> 경북 22개 시군 수목관리 대상의 위험도를 6개 공공데이터로 자동 산출하여,
 > 지자체 공원녹지·산림녹지 담당자의 "어디를 먼저 관리할지" 의사결정을 지원하는 웹 SaaS.
 
-**제14회 충남 공공데이터·AI활용 창업경진대회** 출품작 · 드라이어드(전 나무잇)
+**경북 공공데이터·AI 활용 MVP** · 드라이어드(전 나무잇)
 
 ---
 
@@ -11,11 +11,10 @@
 
 | 지표 | 값 |
 |---|---|
-| 충남 사이트 수 | **1,602개** (도시공원 1,235 + 가로수길 271 + 소나무숲 96) |
-| 충남 시군 커버리지 | **15/15개 (100%)** |
+| 경북 사이트 수 | ETL 재실행 시 채워짐 (현재 0개 — 경북 원본 CSV 추가 필요) |
+| 경북 시군 커버리지 | **22/22개 (100%)** (2023년 군위군→대구 이관 반영) |
 | 공공데이터 출처 | **5개 API + 2개 표준데이터셋** |
-| 6요인 실데이터 적용 사이트 | **1,313개 (82%)** |
-| 연간 탄소 흡수량 추정 | **약 19.4만 tCO₂/년** (≈ 승용차 8만대 배출량) |
+| 6요인 실데이터 적용 사이트 | ETL 재실행 후 산정 |
 
 ## 활용 공공데이터
 
@@ -23,9 +22,9 @@
 - [기상청 단기예보 OpenAPI](https://www.data.go.kr/data/15084084/openapi.do) — 시군 격자별 48h 기상
 - [농진청 토양도 V2 OpenAPI](https://www.data.go.kr/data/15144105/openapi.do) — 토성·자갈·경사
 - [KOSIS 산림청 산불통계](https://kosis.kr/statHtml/statHtml.do?orgId=136&tblId=DT_136N_010002) — 시도 단위 10년 평균
-- [전국도시공원정보표준데이터](https://www.data.go.kr/data/15012890/standard.do) — 충남 15개 시군 도시공원
-- [충청남도 가로수길정보표준데이터](https://alldam.chungnam.go.kr/) — 가로수길 271개
-- [충청남도 100대 소나무숲 정보](https://www.data.go.kr/data/15032216/fileData.do) — 소나무숲 96개
+- [전국도시공원정보표준데이터](https://www.data.go.kr/data/15012890/standard.do) — 경북 22개 시군 도시공원
+- 경상북도 가로수길정보표준데이터 (data.go.kr 시도별 다운로드)
+- [산림청 100대 소나무숲 정보](https://www.data.go.kr/data/15032216/fileData.do) — 경북 소나무숲
 
 ---
 
@@ -42,8 +41,8 @@ npm run dev       # http://localhost:5173
 npm run build
 ```
 
-> 1,602개 사이트의 ETL 결과(`src/data/sites_real.json`)와 외부 API 캐시(`data/external/*.json`)가
-> 저장소에 포함되어 있어, **API 키 없이도 즉시 시연 가능**합니다.
+> ⚠️ 현재 `src/data/sites_real.json` 은 비어 있습니다(충남→경북 전환). 경북 원본 CSV를
+> `data/source-csv/` 또는 `data/raw/` 에 두고 `node scripts/etl.mjs` 를 실행하면 사이트가 채워집니다.
 
 ## 데이터 갱신 (선택)
 
@@ -70,8 +69,8 @@ node scripts/md-to-pdf.mjs
 ## 주요 기능
 
 ### 데이터 통합
-- 충남 7개 공공데이터셋 자동 통합 (CSV 인코딩 EUC-KR/UTF-8 자동 감지)
-- 시군별 위경도 보정, 충남 경계 밖 이상치 자동 처리
+- 경북 7개 공공데이터셋 자동 통합 (CSV 인코딩 EUC-KR/UTF-8 자동 감지)
+- 시군별 위경도 보정, 경북 경계 밖 이상치 자동 처리
 - 좌표·도로명·관리기관명 다중 매칭
 
 ### 6요인 위험도 산정
@@ -81,7 +80,7 @@ node scripts/md-to-pdf.mjs
 
 ### 시각화
 - Leaflet 지도 + 클러스터링 마커
-- 시군별 6요인 히트맵 (15개 시군 × 6요인 = 90셀)
+- 시군별 6요인 히트맵 (22개 시군 × 6요인 = 132셀)
 - 우선순위 테이블 (위험도·산불·관리공백·민원 다중 정렬)
 
 ### 워크플로우
@@ -113,7 +112,8 @@ node scripts/md-to-pdf.mjs
 dryad-mvp/
 ├── data/
 │   ├── raw/                  # 원본 공공데이터 CSV (gitignored)
-│   └── external/             # OpenAPI 응답 캐시 (커밋 포함, 키 없이 시연 가능)
+│   ├── source-csv/           # 원본 공공데이터 CSV (커밋용, 현재 비어있음)
+│   └── external/             # OpenAPI 응답 캐시 (초기 스텁, fetchExternal.mjs 재실행으로 교체)
 ├── scripts/
 │   ├── fetchExternal.mjs     # 산림청·기상청·농진청 API 자동 수집
 │   ├── etl.mjs               # CSV + 외부 API → sites_real.json
@@ -122,7 +122,7 @@ dryad-mvp/
 │   ├── App.jsx               # 메인 레이아웃
 │   ├── components/           # Header, MapView, HeatmapView, SiteDetail, …
 │   ├── lib/                  # risk · recommend · speciesMatrix · carbon · csvIngest
-│   └── data/                 # 사이트·시군 데이터 + 통합 로더
+│   └── data/                 # 사이트·시군 데이터 + 통합 로더 (gyeongbukPnu.js)
 ├── PRODUCT.md / .pdf         # 제품 설명서
 ├── SCORING.md / .pdf         # 6요인 산식 명세
 └── README.md
@@ -132,7 +132,7 @@ dryad-mvp/
 
 ## 문서
 
-- [PRODUCT.md](PRODUCT.md) — 제품 설명서 (사업제안서 보조 자료)
+- [PRODUCT.md](PRODUCT.md) — 제품 설명서
 - [SCORING.md](SCORING.md) — 6요인 위험도 산정 산식 명세 (정직성 분류 포함)
 
 ## 한계 및 향후 계획
@@ -145,8 +145,8 @@ dryad-mvp/
 ## 라이선스 / 데이터 출처
 
 - 소스코드: 출품작 (라이선스 별도 협의)
-- 활용 공공데이터: data.go.kr 공공데이터 이용표준 약관 / alldam.chungnam.go.kr / KOSIS 이용약관 준수
+- 활용 공공데이터: data.go.kr 공공데이터 이용표준 약관 / KOSIS 이용약관 준수
 
 ---
 
-*드라이어드 · 충남 공공데이터·AI 창업경진대회 출품 MVP · 2026*
+*드라이어드 · 경북 공공데이터·AI 활용 MVP · 2026*

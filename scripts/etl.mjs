@@ -1,4 +1,4 @@
-// 충남 공공데이터 ETL
+// 경북 공공데이터 ETL
 // data/raw/ 폴더의 CSV를 읽어 src/data/sites_real.json 으로 변환한다.
 //
 // 지원 데이터셋 (컬럼명으로 자동 판별):
@@ -14,7 +14,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import iconv from 'iconv-lite'
 import { parse } from 'csv-parse/sync'
+import proj4 from 'proj4'
 import { vegetationScoreFromSpecies } from '../src/lib/speciesMatrix.js'
+
+// 한국 2000 중부원점 TM (산림청 가로수 현황 등 EPSG:5186 좌표계용)
+proj4.defs(
+  'EPSG:5186',
+  '+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs'
+)
 
 const TODAY = new Date('2026-05-22')
 
@@ -50,55 +57,69 @@ const RAW_DIR = path.join(ROOT, 'data', 'raw')
 const SOURCE_DIR = path.join(ROOT, 'data', 'source-csv')
 const OUT_FILE = path.join(ROOT, 'src', 'data', 'sites_real.json')
 
-// 충남 대략 경계 — 원본 CSV에 위경도가 잘못 입력된 사이트(강원·경북 등 범위 밖)는
-// 시군 중심으로 자동 보정. lat 35.9~37.05, lng 126.2~127.7
-function inChungnamBbox(lat, lng) {
-  return (
-    isFinite(lat) &&
-    isFinite(lng) &&
-    lat >= 35.9 &&
-    lat <= 37.05 &&
-    lng >= 126.2 &&
-    lng <= 127.7
-  )
+// 경북 대략 경계 — 원본 CSV에 위경도가 잘못 입력된 사이트(타시도 범위 밖)는
+// 시군 중심으로 자동 보정. lat 35.4~37.1 (울릉도 별도 처리), lng 127.7~129.6 (울릉도 130.7~131.0)
+function inGyeongbukBbox(lat, lng) {
+  if (!isFinite(lat) || !isFinite(lng)) return false
+  // 본토
+  if (lat >= 35.4 && lat <= 37.1 && lng >= 127.7 && lng <= 129.6) return true
+  // 울릉도·독도
+  if (lat >= 37.2 && lat <= 37.7 && lng >= 130.7 && lng <= 131.95) return true
+  return false
 }
 
-// 공공데이터포털 제공기관코드 → 충남 시군 매핑 (관리기관명이 비어있는 행 대비)
+// 공공데이터포털 제공기관코드 → 경북 시군 매핑 (관리기관명이 비어있는 행 대비)
+// ⚠️ 아래 코드는 경북 시군청 자치단체코드의 일반 패턴 기반 *초기 매핑* — 실제 표준데이터셋
+//    제공기관코드와 다를 수 있으므로 ETL 결과 확인 후 보정 권장.
 const AGENCY_CODE_TO_CITY = {
-  '4490000': '천안시',
-  '4500000': '공주시',
-  '4510000': '보령시',
-  '4520000': '아산시',
-  '4530000': '서산시',
-  '4540000': '논산시',
-  '4545000': '계룡시',
-  '5680000': '당진시',
-  '4550000': '금산군',
-  '4570000': '부여군',
-  '4580000': '서천군',
-  '4590000': '청양군',
-  '4600000': '홍성군',
-  '4610000': '예산군',
-  '4620000': '태안군'
+  '5010000': '포항시',
+  '5020000': '경주시',
+  '5030000': '김천시',
+  '5040000': '안동시',
+  '5050000': '구미시',
+  '5060000': '영주시',
+  '5070000': '영천시',
+  '5080000': '상주시',
+  '5090000': '문경시',
+  '5100000': '경산시',
+  '5120000': '의성군',
+  '5130000': '청송군',
+  '5140000': '영양군',
+  '5150000': '영덕군',
+  '5160000': '청도군',
+  '5170000': '고령군',
+  '5180000': '성주군',
+  '5190000': '칠곡군',
+  '5210000': '예천군',
+  '5220000': '봉화군',
+  '5230000': '울진군',
+  '5240000': '울릉군'
 }
 
-// 충남 15개 시군 중심 좌표 (시연용 근사값)
+// 경북 22개 시군 중심 좌표 (시연용 근사값, 2023년 군위군→대구 이관 반영)
 const CITY_CENTROIDS = {
-  천안시: [36.815, 127.114],
-  공주시: [36.447, 127.119],
-  보령시: [36.333, 126.612],
-  아산시: [36.789, 127.002],
-  서산시: [36.785, 126.450],
-  논산시: [36.187, 127.099],
-  계룡시: [36.275, 127.249],
-  당진시: [36.892, 126.629],
-  금산군: [36.108, 127.488],
-  부여군: [36.275, 126.910],
-  서천군: [36.080, 126.692],
-  청양군: [36.459, 126.802],
-  홍성군: [36.601, 126.660],
-  예산군: [36.683, 126.844],
-  태안군: [36.745, 126.297]
+  포항시: [36.032, 129.365],
+  경주시: [35.856, 129.224],
+  김천시: [36.140, 128.114],
+  안동시: [36.568, 128.729],
+  구미시: [36.119, 128.344],
+  영주시: [36.806, 128.624],
+  영천시: [35.973, 128.939],
+  상주시: [36.411, 128.159],
+  문경시: [36.586, 128.187],
+  경산시: [35.825, 128.741],
+  의성군: [36.353, 128.696],
+  청송군: [36.435, 129.057],
+  영양군: [36.667, 129.112],
+  영덕군: [36.415, 129.366],
+  청도군: [35.647, 128.734],
+  고령군: [35.726, 128.263],
+  성주군: [35.919, 128.282],
+  칠곡군: [35.995, 128.401],
+  예천군: [36.659, 128.452],
+  봉화군: [36.892, 128.733],
+  울진군: [36.993, 129.400],
+  울릉군: [37.484, 130.906]
 }
 
 function normalizeCity(raw) {
@@ -163,6 +184,15 @@ function pickField(row, candidates) {
 function detectSchema(headers) {
   const h = headers.map((x) => x.replace(/\s+/g, ''))
   const has = (k) => h.some((x) => x.includes(k))
+  // 산림청 가로수 현황 (단목): 시군구명 + 도로구간명 + 지역X좌표 + 좌표계코드 + 수목흉고직경
+  // → 도로구간별 집계로 가로수길 사이트 생성
+  if (
+    has('도로구간') &&
+    has('지역X좌표') &&
+    (has('좌표계') || has('수목흉고'))
+  ) {
+    return 'tree_inventory'
+  }
   // 소나무숲: 시군 + 읍면 + 리(동) + 번지 + 면적 + 주요(수목|명칭) 조합
   if (
     has('시군') &&
@@ -215,18 +245,18 @@ function parsePineForest(row, idx) {
     : `${city} ${eupmyeon} ${ri} 소나무숲`
 
   return {
-    id: `CN-${city.replace(/(시|군)$/, '').toUpperCase()}-PINE-${String(idx).padStart(4, '0')}`,
+    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-PINE-${String(idx).padStart(4, '0')}`,
     name,
     type: 'pine_forest',
     city,
-    address: `충청남도 ${city} ${eupmyeon} ${ri} ${lot}`.trim(),
+    address: `경상북도 ${city} ${eupmyeon} ${ri} ${lot}`.trim(),
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: areaHa > 0 ? Math.round(areaHa * 10000) : null,
     length_m: null,
     main_species: species,
     managing_agency: `${city} 산림녹지과`,
-    source_dataset: '충청남도 아름다운 100대 소나무숲 정보',
+    source_dataset: '산림청 아름다운 100대 소나무숲 정보 (경북)',
     source_url: 'https://www.data.go.kr/data/15032216/fileData.do',
     _coord_approx: true,
     _established_years: null // 소나무숲은 등재일 정보 없음
@@ -249,7 +279,7 @@ function parseStreetTree(row, idx) {
   }
   if (!city || !name) return null
 
-  // 충남 가로수길표준: 시작·종료 좌표가 따로 있으므로 평균(중점) 사용
+  // 경북 가로수길표준: 시작·종료 좌표가 따로 있으므로 평균(중점) 사용
   const startLat = Number(pickField(row, ['가로수길시작위도']))
   const startLng = Number(pickField(row, ['가로수길시작경도']))
   const endLat = Number(pickField(row, ['가로수길종료위도']))
@@ -267,8 +297,8 @@ function parseStreetTree(row, idx) {
     lng = c[1] + jitter(seedKey + 'lng')
     approx = true
   }
-  // 좌표가 충남 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
-  if (!inChungnamBbox(lat, lng)) {
+  // 좌표가 경북 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
+  if (!inGyeongbukBbox(lat, lng)) {
     const c = CITY_CENTROIDS[city]
     if (c) {
       const seedKey = `st-${city}-${name}-${idx}-fix`
@@ -278,7 +308,7 @@ function parseStreetTree(row, idx) {
     }
   }
   const species = pickField(row, ['가로수종류', '주요수종', '수종']) || '-'
-  // 가로수길길이 단위 보정 — 충남 표준데이터는 시군마다 km·m 혼재 입력
+  // 가로수길길이 단위 보정 — 표준데이터는 시군마다 km·m 혼재 입력
   //   100 미만 → km로 가정 (×1000 → m)
   //   100 이상 → 이미 m로 입력된 것으로 가정
   //   결과가 100km(100,000m) 초과면 비정상으로 간주하여 null 처리
@@ -293,19 +323,19 @@ function parseStreetTree(row, idx) {
   const plantedYears = parseEstablishedYears(pickField(row, ['식재년도']))
 
   return {
-    id: `CN-${city.replace(/(시|군)$/, '').toUpperCase()}-STREET-${String(idx).padStart(4, '0')}`,
+    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-STREET-${String(idx).padStart(4, '0')}`,
     name,
     type: 'street_tree',
     city,
-    address: address || `충청남도 ${city}`,
+    address: address || `경상북도 ${city}`,
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: null,
     length_m: length > 0 ? length : null,
     main_species: species,
     managing_agency: agency,
-    source_dataset: '충청남도 가로수길정보표준데이터',
-    source_url: 'https://alldam.chungnam.go.kr/',
+    source_dataset: '경상북도 가로수길정보표준데이터',
+    source_url: 'https://www.data.go.kr/',
     _coord_approx: approx,
     _established_years: plantedYears
   }
@@ -329,8 +359,8 @@ function parsePark(row, idx) {
     lng = c[1] + jitter(seedKey + 'lng')
     coordApprox = true
   }
-  // 좌표가 충남 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
-  if (!inChungnamBbox(lat, lng)) {
+  // 좌표가 경북 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
+  if (!inGyeongbukBbox(lat, lng)) {
     const c = CITY_CENTROIDS[city]
     if (c) {
       const seedKey = `pk-${city}-${name}-${idx}-fix`
@@ -347,11 +377,11 @@ function parsePark(row, idx) {
   const establishedYears = parseEstablishedYears(pickField(row, ['지정고시일']))
 
   return {
-    id: `CN-${city.replace(/(시|군)$/, '').toUpperCase()}-PARK-${String(idx).padStart(4, '0')}`,
+    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-PARK-${String(idx).padStart(4, '0')}`,
     name: ptype ? `${name} (${ptype})` : name,
     type: 'park',
     city,
-    address: address || `충청남도 ${city}`,
+    address: address || `경상북도 ${city}`,
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: area > 0 ? area : null,
@@ -368,6 +398,109 @@ function parsePark(row, idx) {
 function round(n, p) {
   const k = Math.pow(10, p)
   return Math.round(n * k) / k
+}
+
+// 산림청 가로수 현황 (단목 1M+ 행) → 도로구간별 가로수길 사이트로 집계.
+// 좌표계 EPSG:5186 → WGS84 변환. 경상북도만 필터.
+function aggregateTreeInventory(rows, startCounter) {
+  const groups = new Map() // key: city|segment → { ...accumulators }
+  for (const row of rows) {
+    const sido = pickField(row, ['시도', '시도명', '시군구명'])
+    if (!sido || !sido.includes('경상북도')) continue
+    // 시군구명 형식: "경상북도 안동시" / "경상북도 칠곡군"
+    const cityRaw = sido.replace(/^경상북도\s*/, '').trim()
+    const city = normalizeCity(cityRaw)
+    if (!city) continue
+    const segment = pickField(row, ['도로구간명'])
+    if (!segment) continue
+    const x = Number(pickField(row, ['지역X좌표', 'X좌표']))
+    const y = Number(pickField(row, ['지역Y좌표', 'Y좌표']))
+    if (!isFinite(x) || !isFinite(y)) continue
+    const species = pickField(row, ['수종명', '수종']) || '미상'
+    const dbh = Number(pickField(row, ['수목흉고직경']) || 0)
+    const startPt = pickField(row, ['구간시점명']) || ''
+    const endPt = pickField(row, ['구간종점명']) || ''
+
+    const key = `${city}|${segment}`
+    let g = groups.get(key)
+    if (!g) {
+      g = {
+        city,
+        segment,
+        xs: [],
+        ys: [],
+        speciesCount: new Map(),
+        dbhSum: 0,
+        dbhCount: 0,
+        startPt: startPt,
+        endPt: endPt
+      }
+      groups.set(key, g)
+    }
+    g.xs.push(x)
+    g.ys.push(y)
+    g.speciesCount.set(species, (g.speciesCount.get(species) || 0) + 1)
+    if (dbh > 0) {
+      g.dbhSum += dbh
+      g.dbhCount++
+    }
+    if (!g.endPt && endPt) g.endPt = endPt
+  }
+
+  const sites = []
+  let idx = startCounter
+  for (const g of groups.values()) {
+    const cx = g.xs.reduce((a, b) => a + b, 0) / g.xs.length
+    const cy = g.ys.reduce((a, b) => a + b, 0) / g.ys.length
+    let lng, lat
+    try {
+      ;[lng, lat] = proj4('EPSG:5186', 'EPSG:4326', [cx, cy])
+    } catch (e) {
+      continue
+    }
+    if (!isFinite(lat) || !isFinite(lng)) continue
+    if (!inGyeongbukBbox(lat, lng)) continue
+
+    // 우점 수종 (최다 빈도)
+    let topSpecies = '미상'
+    let topCount = 0
+    for (const [s, c] of g.speciesCount) {
+      if (c > topCount) {
+        topCount = c
+        topSpecies = s
+      }
+    }
+    const totalTrees = g.xs.length
+    const speciesEntries = [...g.speciesCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([s, c]) => `${s}(${c})`)
+      .join(', ')
+    const meanDbh = g.dbhCount > 0 ? round(g.dbhSum / g.dbhCount, 1) : null
+
+    idx++
+    sites.push({
+      id: `GB-${g.city.replace(/(시|군)$/, '').toUpperCase()}-AVENUE-${String(idx).padStart(4, '0')}`,
+      name: `${g.segment} (${g.city})`,
+      type: 'street_tree',
+      city: g.city,
+      address: g.startPt || g.endPt || `경상북도 ${g.city} ${g.segment}`,
+      latitude: round(lat, 6),
+      longitude: round(lng, 6),
+      area_m2: null,
+      length_m: null,
+      main_species: topSpecies,
+      managing_agency: `${g.city} 산림공원과`,
+      source_dataset: '산림청 도시숲가로수관리 가로수 현황',
+      source_url: 'https://www.data.go.kr/',
+      _coord_approx: true, // 도로구간 평균 좌표 (단목 평균)
+      _established_years: null,
+      _tree_count: totalTrees,
+      _mean_dbh_cm: meanDbh,
+      _species_mix: speciesEntries
+    })
+  }
+  return sites
 }
 
 // 시연용 위험요인 시드: 시군/유형/순번 기반으로 결정론적으로 0~100 분포 생성
@@ -496,7 +629,7 @@ function main() {
   }
   if (sources.length === 0) {
     console.error(
-      `CSV 없음 — data/source-csv 또는 data/raw 폴더에 충남 공공데이터 CSV를 두세요.`
+      `CSV 없음 — data/source-csv 또는 data/raw 폴더에 경북 공공데이터 CSV를 두세요.`
     )
     process.exit(1)
   }
@@ -541,6 +674,32 @@ function main() {
     }
     const schema = detectSchema(Object.keys(rows[0]))
     console.log(`[${schema}] ${file}: ${rows.length}행`)
+
+    // tree_inventory: 단목 1M+ 행을 도로구간별로 집계 → 가로수길 사이트
+    if (schema === 'tree_inventory') {
+      const sites = aggregateTreeInventory(rows, counter)
+      counter += sites.length
+      for (const site of sites) {
+        const dedupKey = [
+          site.type,
+          site.city,
+          site.name,
+          site.latitude.toFixed(3),
+          site.longitude.toFixed(3)
+        ].join('|')
+        if (seenKey.has(dedupKey)) {
+          dedupedCount++
+          continue
+        }
+        seenKey.add(dedupKey)
+        site.risk = assignRisk(site)
+        site.risk_sources = riskSources(site)
+        out.push(site)
+        counts['street_tree'] = (counts['street_tree'] || 0) + 1
+      }
+      console.log(`  → 도로구간 집계: ${sites.length}개 가로수길 사이트`)
+      continue
+    }
 
     const parser =
       schema === 'pine_forest'

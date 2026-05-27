@@ -1,210 +1,210 @@
 {
-  "_summary": "충남 15개 시군",
-  "fetched_at": "2026-05-23T11:26:51.092Z",
+  "_summary": "경북 22개 시군",
+  "fetched_at": "2026-05-27T04:22:56.358Z",
   "source": "산림청_국립산림과학원 산불위험예보정보 V2",
   "api_url": "https://apis.data.go.kr/1400377/forestPointV2/forestPointListSigunguSearchV2",
   "by_sigun": {
-    "천안시": {
-      "sigun": "천안시",
-      "regioncode": 44130,
-      "meanavg": 41,
-      "mini": 6,
-      "maxi": 56,
-      "grade_dist": {
-        "낮음": 92,
-        "다소높음": 8,
-        "높음": 0,
-        "매우높음": 0
-      },
-      "analdate": "2026-05-23 19"
-    },
-    "공주시": {
-      "sigun": "공주시",
-      "regioncode": 44150,
-      "meanavg": 29,
+    "포항시": {
+      "sigun": "포항시",
+      "regioncode": 47110,
+      "meanavg": 19,
       "mini": 5,
-      "maxi": 61,
+      "maxi": 31,
       "grade_dist": {
-        "낮음": 99,
-        "다소높음": 1,
+        "낮음": 100,
+        "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "보령시": {
-      "sigun": "보령시",
-      "regioncode": 44180,
-      "meanavg": 32,
+    "경주시": {
+      "sigun": "경주시",
+      "regioncode": 47130,
+      "meanavg": 18,
+      "mini": 7,
+      "maxi": 31,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "김천시": {
+      "sigun": "김천시",
+      "regioncode": 47150,
+      "meanavg": 16,
+      "mini": 5,
+      "maxi": 31,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "안동시": {
+      "sigun": "안동시",
+      "regioncode": 47170,
+      "meanavg": 18,
       "mini": 6,
-      "maxi": 49,
+      "maxi": 30,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "아산시": {
-      "sigun": "아산시",
-      "regioncode": 44200,
-      "meanavg": 40,
-      "mini": 8,
-      "maxi": 55,
+    "구미시": {
+      "sigun": "구미시",
+      "regioncode": 47190,
+      "meanavg": 18,
+      "mini": 7,
+      "maxi": 28,
       "grade_dist": {
-        "낮음": 98,
-        "다소높음": 2,
+        "낮음": 100,
+        "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "서산시": {
-      "sigun": "서산시",
-      "regioncode": 44210,
-      "meanavg": 31,
+    "영주시": {
+      "sigun": "영주시",
+      "regioncode": 47210,
+      "meanavg": 17,
       "mini": 6,
-      "maxi": 43,
+      "maxi": 28,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "논산시": {
-      "sigun": "논산시",
-      "regioncode": 44230,
-      "meanavg": 45,
+    "영천시": {
+      "sigun": "영천시",
+      "regioncode": 47230,
+      "meanavg": 18,
       "mini": 6,
-      "maxi": 61,
-      "grade_dist": {
-        "낮음": 78,
-        "다소높음": 22,
-        "높음": 0,
-        "매우높음": 0
-      },
-      "analdate": "2026-05-23 19"
-    },
-    "계룡시": {
-      "sigun": "계룡시",
-      "regioncode": 44250,
-      "meanavg": 38,
-      "mini": 9,
-      "maxi": 56,
-      "grade_dist": {
-        "낮음": 99,
-        "다소높음": 1,
-        "높음": 0,
-        "매우높음": 0
-      },
-      "analdate": "2026-05-23 19"
-    },
-    "당진시": {
-      "sigun": "당진시",
-      "regioncode": 44270,
-      "meanavg": 30,
-      "mini": 8,
-      "maxi": 43,
+      "maxi": 34,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "금산군": {
-      "sigun": "금산군",
-      "regioncode": 44710,
-      "meanavg": 40,
+    "상주시": {
+      "sigun": "상주시",
+      "regioncode": 47250,
+      "meanavg": 15,
+      "mini": 5,
+      "maxi": 28,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "문경시": {
+      "sigun": "문경시",
+      "regioncode": 47280,
+      "meanavg": 15,
+      "mini": 5,
+      "maxi": 32,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "경산시": {
+      "sigun": "경산시",
+      "regioncode": 47290,
+      "meanavg": 19,
       "mini": 6,
-      "maxi": 68,
-      "grade_dist": {
-        "낮음": 81,
-        "다소높음": 19,
-        "높음": 0,
-        "매우높음": 0
-      },
-      "analdate": "2026-05-23 19"
-    },
-    "부여군": {
-      "sigun": "부여군",
-      "regioncode": 44760,
-      "meanavg": 30,
-      "mini": 8,
-      "maxi": 49,
+      "maxi": 31,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "서천군": {
-      "sigun": "서천군",
-      "regioncode": 44770,
-      "meanavg": 36,
-      "mini": 8,
-      "maxi": 49,
+    "의성군": {
+      "sigun": "의성군",
+      "regioncode": 47730,
+      "meanavg": 19,
+      "mini": 6,
+      "maxi": 31,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "청양군": {
-      "sigun": "청양군",
-      "regioncode": 44790,
-      "meanavg": 29,
-      "mini": 8,
-      "maxi": 44,
+    "청송군": {
+      "sigun": "청송군",
+      "regioncode": 47750,
+      "meanavg": 18,
+      "mini": 6,
+      "maxi": 26,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "홍성군": {
-      "sigun": "홍성군",
-      "regioncode": 44800,
-      "meanavg": 31,
-      "mini": 9,
-      "maxi": 44,
+    "영양군": {
+      "sigun": "영양군",
+      "regioncode": 47760,
+      "meanavg": 17,
+      "mini": 6,
+      "maxi": 26,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "예산군": {
-      "sigun": "예산군",
-      "regioncode": 44810,
-      "meanavg": 34,
-      "mini": 8,
-      "maxi": 50,
+    "영덕군": {
+      "sigun": "영덕군",
+      "regioncode": 47770,
+      "meanavg": 20,
+      "mini": 5,
+      "maxi": 34,
       "grade_dist": {
         "낮음": 100,
         "다소높음": 0,
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
     },
-    "태안군": {
-      "sigun": "태안군",
-      "regioncode": 44825,
-      "meanavg": 30,
-      "mini": 13,
+    "청도군": {
+      "sigun": "청도군",
+      "regioncode": 47820,
+      "meanavg": 18,
+      "mini": 5,
       "maxi": 37,
       "grade_dist": {
         "낮음": 100,
@@ -212,7 +212,105 @@
         "높음": 0,
         "매우높음": 0
       },
-      "analdate": "2026-05-23 19"
+      "analdate": "2026-05-27 12"
+    },
+    "고령군": {
+      "sigun": "고령군",
+      "regioncode": 47830,
+      "meanavg": 19,
+      "mini": 6,
+      "maxi": 31,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "성주군": {
+      "sigun": "성주군",
+      "regioncode": 47840,
+      "meanavg": 16,
+      "mini": 7,
+      "maxi": 31,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "칠곡군": {
+      "sigun": "칠곡군",
+      "regioncode": 47850,
+      "meanavg": 15,
+      "mini": 5,
+      "maxi": 30,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "예천군": {
+      "sigun": "예천군",
+      "regioncode": 47900,
+      "meanavg": 15,
+      "mini": 6,
+      "maxi": 28,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "봉화군": {
+      "sigun": "봉화군",
+      "regioncode": 47920,
+      "meanavg": 17,
+      "mini": 6,
+      "maxi": 26,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "울진군": {
+      "sigun": "울진군",
+      "regioncode": 47930,
+      "meanavg": 18,
+      "mini": 8,
+      "maxi": 28,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-05-27 12"
+    },
+    "울릉군": {
+      "sigun": "울릉군",
+      "regioncode": 47940,
+      "meanavg": 35,
+      "mini": 9,
+      "maxi": 49,
+      "grade_dist": {
+        "낮음": 100,
+        "다소높음": 0,
+        "높음": 0,
+        "매우높음": 0
+      },
+      "analdate": "2026-01-14 15"
     }
   }
 }

@@ -75,7 +75,7 @@ const SiteReport = forwardRef(function SiteReport(
           </div>
           <div>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>
-              DRYAD 충남 AI 수목관리 의사결정 시스템
+              DRYAD 경북 AI 수목관리 의사결정 시스템
             </div>
             <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px' }}>
               수목관리 위험도 보고서
@@ -336,13 +336,13 @@ const SiteReport = forwardRef(function SiteReport(
         }}
       >
         <div>
-          <strong>데이터 출처</strong>: 산림청 산불위험예보 API · 기상청 단기예보 API · 농진청 토양도 V2 · KOSIS 산림청 산불통계 · {site.source_dataset || '충남 표준데이터셋'}
+          <strong>데이터 출처</strong>: 산림청 산불위험예보 API · 기상청 단기예보 API · 농진청 토양도 V2 · KOSIS 산림청 산불통계 · {site.source_dataset || '경북 표준데이터셋'}
         </div>
         <div style={{ marginTop: '4px' }}>
           <strong>산식 명세</strong>: SCORING.md · 기획서 9.1 6요인 가중평균 + 민원 가산점 모델
         </div>
         <div style={{ marginTop: '4px' }}>
-          DRYAD MVP · 제14회 충남 공공데이터·AI 활용 창업경진대회 출품
+          DRYAD MVP · 경북 공공데이터·AI 활용 MVP
         </div>
       </div>
     </div>

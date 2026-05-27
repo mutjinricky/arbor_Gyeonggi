@@ -132,7 +132,7 @@ export default function App() {
         <aside className="col-span-4 flex flex-col overflow-hidden border-r border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-4 py-3">
             <div className="text-xs font-semibold text-slate-700">
-              충남 통합 현황
+              경북 통합 현황
             </div>
             <div className="text-[10px] text-slate-400">
               샘플 데이터 · 발표 시연용 (실제 운영 시 API 연동)

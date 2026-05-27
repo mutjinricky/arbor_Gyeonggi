@@ -71,11 +71,11 @@ async function fetchFireRisk() {
   if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 100))
   const j = await res.json()
   const items = j?.response?.body?.items?.item || []
-  const cn = items.filter((x) => x.doname === '충청남도')
-  if (cn.length === 0) throw new Error('충남 데이터 없음')
+  const gb = items.filter((x) => x.doname === '경상북도')
+  if (gb.length === 0) throw new Error('경북 데이터 없음')
 
   const bySigun = {}
-  cn.forEach((x) => {
+  gb.forEach((x) => {
     bySigun[x.sigun] = {
       sigun: x.sigun,
       regioncode: x.regioncode,
@@ -88,7 +88,7 @@ async function fetchFireRisk() {
   })
 
   return {
-    _summary: `충남 ${cn.length}개 시군`,
+    _summary: `경북 ${gb.length}개 시군`,
     fetched_at: new Date().toISOString(),
     source: '산림청_국립산림과학원 산불위험예보정보 V2',
     api_url:
@@ -98,29 +98,38 @@ async function fetchFireRisk() {
 }
 
 // ────────────────────────────────────────────────────────────────
-// 2. 기상청 단기예보 - 충남 15개 시군 격자
+// 2. 기상청 단기예보 - 경북 22개 시군 격자
 //    응답: category(TMP/TMX/TMN/REH/WSD/PCP/POP), fcstDate, fcstTime, fcstValue
 //    향후 48시간 예측에서 최고기온·최저습도·최대풍속·누적강수 추출 → 점수
 //    기획서 9.3 기준 (0~90점 척도, 0~100으로 매핑)
 // ────────────────────────────────────────────────────────────────
 
-// 충남 15개 시군의 기상청 격자 좌표 (시청·군청 기준)
+// 경북 22개 시군의 기상청 격자 좌표 (시청·군청 기준)
+// 출처: 기상청 단기예보_지역_위경도(2024.01.18) — 본 값은 시청·군청 인근 격자 *근사* 매핑이며
+// 실제 운영 시 기상청 표준 좌표표로 교체 권장.
 const KMA_GRIDS = {
-  천안시: { nx: 63, ny: 110 },
-  공주시: { nx: 60, ny: 103 },
-  보령시: { nx: 54, ny: 100 },
-  아산시: { nx: 60, ny: 110 },
-  서산시: { nx: 51, ny: 110 },
-  논산시: { nx: 58, ny: 99 },
-  계룡시: { nx: 65, ny: 103 },
-  당진시: { nx: 54, ny: 112 },
-  금산군: { nx: 69, ny: 100 },
-  부여군: { nx: 55, ny: 99 },
-  서천군: { nx: 55, ny: 94 },
-  청양군: { nx: 57, ny: 103 },
-  홍성군: { nx: 55, ny: 106 },
-  예산군: { nx: 58, ny: 107 },
-  태안군: { nx: 48, ny: 109 }
+  포항시: { nx: 102, ny: 94 },
+  경주시: { nx: 100, ny: 91 },
+  김천시: { nx: 80,  ny: 96 },
+  안동시: { nx: 91,  ny: 106 },
+  구미시: { nx: 84,  ny: 96 },
+  영주시: { nx: 89,  ny: 111 },
+  영천시: { nx: 95,  ny: 93 },
+  상주시: { nx: 81,  ny: 102 },
+  문경시: { nx: 81,  ny: 106 },
+  경산시: { nx: 91,  ny: 90 },
+  의성군: { nx: 90,  ny: 101 },
+  청송군: { nx: 96,  ny: 103 },
+  영양군: { nx: 97,  ny: 108 },
+  영덕군: { nx: 102, ny: 103 },
+  청도군: { nx: 91,  ny: 86 },
+  고령군: { nx: 83,  ny: 87 },
+  성주군: { nx: 83,  ny: 91 },
+  칠곡군: { nx: 85,  ny: 93 },
+  예천군: { nx: 86,  ny: 107 },
+  봉화군: { nx: 90,  ny: 113 },
+  울진군: { nx: 102, ny: 115 },
+  울릉군: { nx: 127, ny: 127 }
 }
 
 // 발표시각: 02, 05, 08, 11, 14, 17, 20, 23시 (각각 약 10분 후 사용가능)
@@ -271,10 +280,10 @@ async function fetchWeather() {
 }
 
 // ────────────────────────────────────────────────────────────────
-// 3. 농진청 토양도 V2 - 충남 시군별 대표 PNU로 토양 단면 조회
+// 3. 농진청 토양도 V2 - 경북 시군별 대표 PNU로 토양 단면 조회
 //    응답: XML 전용 (Deepsoil_Qlt_Cd / Deepsoil_Ston_Cd / Soilslope_Cd)
 // ────────────────────────────────────────────────────────────────
-import { REPRESENTATIVE_PNU } from '../src/data/chungnamPnu.js'
+import { REPRESENTATIVE_PNU } from '../src/data/gyeongbukPnu.js'
 
 const TEXTURE_SCORE = {
   '01': 70, '02': 40, '03': 35, '04': 20, '05': 25, '06': 60, '99': 50

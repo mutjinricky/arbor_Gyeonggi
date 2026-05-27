@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { ACTION_TYPES, ACTION_UNIT_COST } from '../data/sites.js'
+import { ACTION_TYPES } from '../data/sites.js'
+import { estimateActionCost } from '../lib/costFormula.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -16,13 +17,13 @@ export default function AddRecordModal({ site, onClose, onSave }) {
     description: '',
     manager: '',
     contractor: '',
-    cost_krw: ACTION_UNIT_COST['현장점검'],
+    cost_krw: estimateActionCost('현장점검', site),
     next_inspection_date: plusMonths(today(), 6)
   })
 
   useEffect(() => {
-    setForm((f) => ({ ...f, cost_krw: ACTION_UNIT_COST[f.action_type] || 0 }))
-  }, [form.action_type])
+    setForm((f) => ({ ...f, cost_krw: estimateActionCost(f.action_type, site) }))
+  }, [form.action_type, site])
 
   function update(key, value) {
     setForm((f) => ({ ...f, [key]: value }))

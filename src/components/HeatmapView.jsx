@@ -48,7 +48,7 @@ export default function HeatmapView({ sites, onCityClick, selectedCity }) {
           시군별 6요인 위험도 히트맵
         </div>
         <div className="mt-0.5 text-[11px] text-slate-500">
-          충남 {matrix.length}개 시군 · 총 {matrix.reduce((a, c) => a + c.count, 0)}개 사이트 ·
+          경북 {matrix.length}개 시군 · 총 {matrix.reduce((a, c) => a + c.count, 0)}개 사이트 ·
           각 셀은 시군 내 평균 점수. 클릭 시 해당 시군으로 필터링됩니다.
         </div>
       </div>

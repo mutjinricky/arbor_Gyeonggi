@@ -17,8 +17,9 @@ function makeMarkerIcon(grade, isSelected) {
   })
 }
 
-const CHUNGNAM_CENTER = [36.55, 126.95]
-const DEFAULT_ZOOM = 9
+// 경북 22개 시군 전체를 포괄하는 중심 좌표(안동 인근). 울릉도는 시야 밖.
+const GYEONGBUK_CENTER = [36.30, 128.65]
+const DEFAULT_ZOOM = 8
 
 function FlyToSelected({ site }) {
   const map = useMap()
@@ -94,7 +95,7 @@ export default function MapView({ sites, selectedId, onSelect, allSitesCount }) 
   return (
     <div ref={containerRef} className="relative h-full w-full">
       <MapContainer
-        center={CHUNGNAM_CENTER}
+        center={GYEONGBUK_CENTER}
         zoom={DEFAULT_ZOOM}
         scrollWheelZoom
         preferCanvas

@@ -1,7 +1,8 @@
 // AI 추천 조치 문장 생성 (규칙 기반). 기획서 10.2 / 15.4 참조.
 // 실제 LLM 호출 대신 위험요인 점수 패턴을 보고 추천 문장을 조립한다.
+// 예산은 산림청 수목진료 표준품셈(2025.6)을 기반으로 사이트 규모별 정량 산출.
 
-import { ACTION_UNIT_COST } from '../data/sites.js'
+import { estimateActionCost } from './costFormula.js'
 
 const FACTOR_RULES = [
   {
@@ -74,7 +75,7 @@ export function recommendActions(site) {
       summary: `${site.city} ${site.name}은(는) 현재 위험요인이 전반적으로 낮으나 ${site.main_species} 정기 관리 사이클 유지가 권장됩니다.`,
       primary: { action: '현장점검', reason: '정기 모니터링' },
       secondary: null,
-      estimated_cost_krw: ACTION_UNIT_COST['현장점검']
+      estimated_cost_krw: estimateActionCost('현장점검', site)
     }
   }
 
@@ -97,8 +98,8 @@ export function recommendActions(site) {
       ? { action: secondaryAction, reason: secondaryRule?.key || primaryRule.key }
       : null,
     estimated_cost_krw:
-      (ACTION_UNIT_COST[primaryAction] || 0) +
-      (secondaryAction ? ACTION_UNIT_COST[secondaryAction] || 0 : 0)
+      estimateActionCost(primaryAction, site) +
+      (secondaryAction ? estimateActionCost(secondaryAction, site) : 0)
   }
 }
 

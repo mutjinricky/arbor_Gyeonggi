@@ -135,16 +135,32 @@ export default function ComplaintUpload({ sites, onClose, onIngested }) {
             <div className="mb-1 font-semibold text-amber-800">
               🧪 시연용 샘플
             </div>
-            <a
-              href="/samples/demo_complaints_chungnam.csv"
-              download
-              className="inline-flex items-center gap-1 text-amber-800 hover:underline"
-            >
-              📥 demo_complaints_chungnam.csv
-            </a>
-            <span className="ml-1.5 text-slate-500">
-              — 50건, 충남 15개 시군 (사직동·곡교천 누적 효과 시연)
-            </span>
+            <div className="flex flex-col gap-1">
+              <div>
+                <a
+                  href="/samples/demo_complaints_gyeongbuk.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-amber-800 hover:underline"
+                >
+                  📥 demo_complaints_gyeongbuk.csv
+                </a>
+                <span className="ml-1.5 text-slate-500">
+                  — 50건, 22개 시군 일반 민원
+                </span>
+              </div>
+              <div>
+                <a
+                  href="/samples/demo_highrisk_complaints_gyeongbuk.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-red-700 hover:underline"
+                >
+                  📥 demo_highrisk_complaints_gyeongbuk.csv
+                </a>
+                <span className="ml-1.5 text-slate-500">
+                  — 40건, 산불·재선충 집중 민원 (A등급 시연용)
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 

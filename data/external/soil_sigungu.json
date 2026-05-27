@@ -1,128 +1,172 @@
 {
-  "_summary": "15/15개 시군 (대표 PNU 샘플링)",
-  "fetched_at": "2026-05-23T11:27:52.477Z",
+  "_summary": "19/22개 시군 (대표 PNU 샘플링)",
+  "fetched_at": "2026-05-27T04:23:57.746Z",
   "source": "농촌진흥청 토양도 기반 토양특성 단면정보 V2",
   "api_url": "http://apis.data.go.kr/1390802/SoilEnviron/SoilCharacSctnn/V2/getSoilCharacterSctnn",
   "note": "시군별 시청·군청 소재 법정동 대표 지번으로 샘플링. 정밀 산출은 VWorld 지오코딩 연계 필요.",
   "by_sigun": {
-    "천안시": {
-      "pnu": "4413134021100010000",
-      "texture_code": "02",
+    "포항시": {
+      "pnu": "4711110300105000000",
+      "texture_code": "01",
       "gravel_code": "01",
-      "slope_code": "03",
-      "score": 34,
-      "tried": 1
+      "slope_code": "01",
+      "score": 40,
+      "tried": 4
     },
-    "공주시": {
-      "pnu": "4415010800100010000",
-      "texture_code": "02",
-      "gravel_code": "02",
-      "slope_code": "06",
-      "score": 60,
-      "tried": 1
+    "경주시": {
+      "found": false,
+      "tried": 6
     },
-    "보령시": {
-      "pnu": "4418010800100010000",
-      "texture_code": "02",
-      "gravel_code": "02",
-      "slope_code": "04",
-      "score": 49,
-      "tried": 1
-    },
-    "아산시": {
-      "pnu": "4420010700100100000",
-      "texture_code": "04",
-      "gravel_code": "01",
-      "slope_code": "02",
-      "score": 22,
-      "tried": 2
-    },
-    "서산시": {
-      "pnu": "4421010300100010000",
-      "texture_code": "04",
-      "gravel_code": "02",
-      "slope_code": "03",
-      "score": 35,
-      "tried": 1
-    },
-    "논산시": {
-      "pnu": "4423010500110000000",
-      "texture_code": "02",
-      "gravel_code": "01",
-      "slope_code": "02",
-      "score": 30,
-      "tried": 5
-    },
-    "계룡시": {
-      "pnu": "4425010100100100000",
-      "texture_code": "02",
-      "gravel_code": "02",
-      "slope_code": "04",
-      "score": 49,
-      "tried": 2
-    },
-    "당진시": {
-      "pnu": "4427010600100010000",
+    "김천시": {
+      "pnu": "4715010500101000000",
       "texture_code": "02",
       "gravel_code": "01",
       "slope_code": "01",
       "score": 28,
-      "tried": 1
-    },
-    "금산군": {
-      "pnu": "4471025025100010000",
-      "texture_code": "02",
-      "gravel_code": "01",
-      "slope_code": "03",
-      "score": 34,
-      "tried": 1
-    },
-    "부여군": {
-      "pnu": "4476025025100100000",
-      "texture_code": "02",
-      "gravel_code": "01",
-      "slope_code": "03",
-      "score": 34,
-      "tried": 2
-    },
-    "서천군": {
-      "pnu": "4477025026101000000",
-      "texture_code": "03",
-      "gravel_code": "01",
-      "slope_code": "01",
-      "score": 26,
       "tried": 3
     },
-    "청양군": {
-      "pnu": "4479025025100010000",
+    "안동시": {
+      "found": false,
+      "tried": 6
+    },
+    "구미시": {
+      "pnu": "4719010500100010000",
+      "texture_code": "02",
+      "gravel_code": "01",
+      "slope_code": "03",
+      "score": 34,
+      "tried": 1
+    },
+    "영주시": {
+      "pnu": "4721010600100010000",
+      "texture_code": "02",
+      "gravel_code": "01",
+      "slope_code": "04",
+      "score": 40,
+      "tried": 1
+    },
+    "영천시": {
+      "pnu": "4723010300100010000",
+      "texture_code": "05",
+      "gravel_code": "01",
+      "slope_code": "02",
+      "score": 24,
+      "tried": 1
+    },
+    "상주시": {
+      "pnu": "4725010300100100000",
+      "texture_code": "02",
+      "gravel_code": "01",
+      "slope_code": "01",
+      "score": 28,
+      "tried": 2
+    },
+    "문경시": {
+      "pnu": "4728010400105000000",
+      "texture_code": "06",
+      "gravel_code": "01",
+      "slope_code": "02",
+      "score": 38,
+      "tried": 4
+    },
+    "경산시": {
+      "pnu": "4729010800200010000",
       "texture_code": "04",
       "gravel_code": "03",
       "slope_code": "04",
       "score": 50,
+      "tried": 6
+    },
+    "의성군": {
+      "pnu": "4773025025100100000",
+      "texture_code": "02",
+      "gravel_code": "03",
+      "slope_code": "01",
+      "score": 46,
+      "tried": 2
+    },
+    "청송군": {
+      "pnu": "4775025025100100000",
+      "texture_code": "04",
+      "gravel_code": "02",
+      "slope_code": "03",
+      "score": 35,
+      "tried": 2
+    },
+    "영양군": {
+      "pnu": "4776025025100010000",
+      "texture_code": "04",
+      "gravel_code": "03",
+      "slope_code": "06",
+      "score": 61,
       "tried": 1
     },
-    "홍성군": {
-      "pnu": "4480025025105000000",
-      "texture_code": "04",
-      "gravel_code": "01",
-      "slope_code": "03",
-      "score": 26,
-      "tried": 4
+    "영덕군": {
+      "pnu": "4777025025100010000",
+      "texture_code": "01",
+      "gravel_code": "03",
+      "slope_code": "01",
+      "score": 58,
+      "tried": 1
     },
-    "예산군": {
-      "pnu": "4481025025100010000",
+    "청도군": {
+      "pnu": "4782025025100010000",
+      "texture_code": "04",
+      "gravel_code": "03",
+      "slope_code": "02",
+      "score": 40,
+      "tried": 1
+    },
+    "고령군": {
+      "found": false,
+      "tried": 6
+    },
+    "성주군": {
+      "pnu": "4784025025100010000",
       "texture_code": "02",
       "gravel_code": "02",
       "slope_code": "05",
       "score": 55,
       "tried": 1
     },
-    "태안군": {
-      "pnu": "4482525025100010000",
+    "칠곡군": {
+      "pnu": "4785025025110000000",
+      "texture_code": "04",
+      "gravel_code": "01",
+      "slope_code": "02",
+      "score": 22,
+      "tried": 5
+    },
+    "예천군": {
+      "pnu": "4790025025100010000",
+      "texture_code": "02",
+      "gravel_code": "01",
+      "slope_code": "04",
+      "score": 40,
+      "tried": 1
+    },
+    "봉화군": {
+      "pnu": "4792025025100010000",
+      "texture_code": "01",
+      "gravel_code": "03",
+      "slope_code": "03",
+      "score": 64,
+      "tried": 1
+    },
+    "울진군": {
+      "pnu": "4793025025100010000",
       "texture_code": "04",
       "gravel_code": "01",
       "slope_code": "03",
       "score": 26,
+      "tried": 1
+    },
+    "울릉군": {
+      "pnu": "4794025025100010000",
+      "texture_code": "04",
+      "gravel_code": "02",
+      "slope_code": "06",
+      "score": 52,
       "tried": 1
     }
   }

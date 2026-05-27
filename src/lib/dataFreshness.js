@@ -70,10 +70,10 @@ export const DATA_FRESHNESS = [
     source: 'KOSIS 산림청 산불통계',
     fetched_at: fireHistory?.fetched_at,
     reference: fireHistory
-      ? `${fireHistory.average_period} 평균 (${fireHistory.chungnam_totals?.count_10yr_avg}건/년)`
+      ? `${fireHistory.average_period} 평균 (${fireHistory.gyeongbuk_totals?.count_10yr_avg}건/년)`
       : null,
     refresh: '연 1회 (KOSIS)',
-    granularity: '시도 (충남 전체)'
+    granularity: '시도 (경북 전체)'
   },
   {
     key: 'vegetation',

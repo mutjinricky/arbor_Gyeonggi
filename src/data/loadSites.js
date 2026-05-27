@@ -1,6 +1,6 @@
 // 시연용 샘플 데이터와 ETL이 생성한 실제 공공데이터(sites_real.json)를 합쳐
 // 단일 SITES 배열을 노출한다. 각 사이트에는 data_source 태그가 붙는다.
-//   - 'real'   : 충남 공공데이터 ETL 산출물
+//   - 'real'   : 경북 공공데이터 ETL 산출물
 //   - 'sample' : 시연용 보조 샘플
 //
 // 새로운 데이터는 src/data/sites_real.json 에 누적되며 ETL 재실행(또는 앱 내

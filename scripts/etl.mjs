@@ -1,4 +1,4 @@
-// 경북 공공데이터 ETL
+// 경기 공공데이터 ETL
 // data/raw/ 폴더의 CSV를 읽어 src/data/sites_real.json 으로 변환한다.
 //
 // 지원 데이터셋 (컬럼명으로 자동 판별):
@@ -50,76 +50,110 @@ const EXTERNAL = {
   fire_history: loadExternal('fire_history_sigungu')
 }
 
+// 사이트별 정밀 PNU·토양 캐시 (VWorld·사이트별 농진청 API 결과)
+// fetchSitePnu.mjs / fetchSiteSoil.mjs로 채워짐. 있으면 시군 단위보다 우선 적용.
+const SITE_PNU_CACHE = loadExternal('site_pnu_cache') || {}
+const SITE_SOIL_CACHE = loadExternal('site_soil_cache') || {}
+
+// 경기기후플랫폼 통합 데이터 (사이트별 매칭 결과)
+//   fetchGgClimate.mjs + buildGgClimateSiteCache.mjs로 채워짐
+//   - flood_risk_idx (시군 홍수위험도)
+//   - sigun_park_score / emd_park_score (시군·읍면동 공원 종합점수)
+//   - landslide_grade1 / landslide_weak (산사태)
+//   - tree_cvg (수관 폐쇄율 0~1), tree_avg_hgt (수목 평균 높이)
+//   - soil_carbon, soil_cbn_vul (토양 미생물 탄소, 취약성)
+//   - forest_cbn_abpvl (산림 탄소흡수량)
+const GG_CLIMATE = loadExternal('gg_climate_by_site')?.by_site || {}
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const ROOT = path.resolve(__dirname, '..')
 const RAW_DIR = path.join(ROOT, 'data', 'raw')
 const SOURCE_DIR = path.join(ROOT, 'data', 'source-csv')
-const OUT_FILE = path.join(ROOT, 'src', 'data', 'sites_real.json')
+// 사이트 데이터는 public/에 두어 빌드 시 정적 자산으로 분리 (dynamic fetch).
+// 5.1MB JS bundle → 분리하여 초기 로딩 속도 향상.
+const OUT_FILE = path.join(ROOT, 'public', 'sites_real.json')
+// 빈 스텁만 src/data/에 두어 ETL 미실행 환경에서도 import 깨지지 않게 함.
+const STUB_FILE = path.join(ROOT, 'src', 'data', 'sites_real.json')
 
-// 경북 대략 경계 — 원본 CSV에 위경도가 잘못 입력된 사이트(타시도 범위 밖)는
-// 시군 중심으로 자동 보정. lat 35.4~37.1 (울릉도 별도 처리), lng 127.7~129.6 (울릉도 130.7~131.0)
-function inGyeongbukBbox(lat, lng) {
+// 경기 대략 경계 — 원본 CSV에 위경도가 잘못 입력된 사이트(타시도 범위 밖)는
+// 시군 중심으로 자동 보정. lat 36.8~38.3 (연천 북단까지), lng 126.4~127.9 (김포 서단 ~ 가평·여주 동단)
+function inGyeonggiBbox(lat, lng) {
   if (!isFinite(lat) || !isFinite(lng)) return false
-  // 본토
-  if (lat >= 35.4 && lat <= 37.1 && lng >= 127.7 && lng <= 129.6) return true
-  // 울릉도·독도
-  if (lat >= 37.2 && lat <= 37.7 && lng >= 130.7 && lng <= 131.95) return true
+  if (lat >= 36.8 && lat <= 38.3 && lng >= 126.4 && lng <= 127.9) return true
   return false
 }
 
-// 공공데이터포털 제공기관코드 → 경북 시군 매핑 (관리기관명이 비어있는 행 대비)
-// ⚠️ 아래 코드는 경북 시군청 자치단체코드의 일반 패턴 기반 *초기 매핑* — 실제 표준데이터셋
+// 공공데이터포털 제공기관코드 → 경기 시군 매핑 (관리기관명이 비어있는 행 대비)
+// ⚠️ 아래 코드는 경기 시군청 자치단체코드의 일반 패턴 기반 *초기 매핑* — 실제 표준데이터셋
 //    제공기관코드와 다를 수 있으므로 ETL 결과 확인 후 보정 권장.
 const AGENCY_CODE_TO_CITY = {
-  '5010000': '포항시',
-  '5020000': '경주시',
-  '5030000': '김천시',
-  '5040000': '안동시',
-  '5050000': '구미시',
-  '5060000': '영주시',
-  '5070000': '영천시',
-  '5080000': '상주시',
-  '5090000': '문경시',
-  '5100000': '경산시',
-  '5120000': '의성군',
-  '5130000': '청송군',
-  '5140000': '영양군',
-  '5150000': '영덕군',
-  '5160000': '청도군',
-  '5170000': '고령군',
-  '5180000': '성주군',
-  '5190000': '칠곡군',
-  '5210000': '예천군',
-  '5220000': '봉화군',
-  '5230000': '울진군',
-  '5240000': '울릉군'
+  '6010000': '수원시',
+  '6020000': '성남시',
+  '6030000': '의정부시',
+  '6040000': '안양시',
+  '6050000': '부천시',
+  '6060000': '광명시',
+  '6070000': '평택시',
+  '6080000': '동두천시',
+  '6090000': '안산시',
+  '6100000': '고양시',
+  '6110000': '과천시',
+  '6120000': '구리시',
+  '6130000': '남양주시',
+  '6140000': '오산시',
+  '6150000': '시흥시',
+  '6160000': '군포시',
+  '6170000': '의왕시',
+  '6180000': '하남시',
+  '6190000': '용인시',
+  '6200000': '파주시',
+  '6210000': '이천시',
+  '6220000': '안성시',
+  '6230000': '김포시',
+  '6240000': '화성시',
+  '6250000': '광주시',
+  '6260000': '양주시',
+  '6270000': '포천시',
+  '6280000': '여주시',
+  '6300000': '연천군',
+  '6310000': '가평군',
+  '6320000': '양평군'
 }
 
-// 경북 22개 시군 중심 좌표 (시연용 근사값, 2023년 군위군→대구 이관 반영)
+// 경기 31개 시군 중심 좌표 (시연용 근사값)
 const CITY_CENTROIDS = {
-  포항시: [36.032, 129.365],
-  경주시: [35.856, 129.224],
-  김천시: [36.140, 128.114],
-  안동시: [36.568, 128.729],
-  구미시: [36.119, 128.344],
-  영주시: [36.806, 128.624],
-  영천시: [35.973, 128.939],
-  상주시: [36.411, 128.159],
-  문경시: [36.586, 128.187],
-  경산시: [35.825, 128.741],
-  의성군: [36.353, 128.696],
-  청송군: [36.435, 129.057],
-  영양군: [36.667, 129.112],
-  영덕군: [36.415, 129.366],
-  청도군: [35.647, 128.734],
-  고령군: [35.726, 128.263],
-  성주군: [35.919, 128.282],
-  칠곡군: [35.995, 128.401],
-  예천군: [36.659, 128.452],
-  봉화군: [36.892, 128.733],
-  울진군: [36.993, 129.400],
-  울릉군: [37.484, 130.906]
+  수원시: [37.2636, 127.0286],
+  성남시: [37.4202, 127.1267],
+  의정부시: [37.7380, 127.0337],
+  안양시: [37.3943, 126.9568],
+  부천시: [37.5036, 126.7660],
+  광명시: [37.4791, 126.8650],
+  평택시: [36.9921, 127.1129],
+  동두천시: [37.9036, 127.0606],
+  안산시: [37.3219, 126.8309],
+  고양시: [37.6584, 126.8320],
+  과천시: [37.4292, 126.9876],
+  구리시: [37.5944, 127.1296],
+  남양주시: [37.6360, 127.2165],
+  오산시: [37.1499, 127.0775],
+  시흥시: [37.3800, 126.8030],
+  군포시: [37.3614, 126.9352],
+  의왕시: [37.3447, 126.9683],
+  하남시: [37.5394, 127.2148],
+  용인시: [37.2411, 127.1776],
+  파주시: [37.7600, 126.7800],
+  이천시: [37.2724, 127.4350],
+  안성시: [37.0080, 127.2797],
+  김포시: [37.6152, 126.7158],
+  화성시: [37.1996, 126.8311],
+  광주시: [37.4296, 127.2552],
+  양주시: [37.7853, 127.0457],
+  포천시: [37.8950, 127.2003],
+  여주시: [37.2982, 127.6371],
+  연천군: [38.0966, 127.0750],
+  가평군: [37.8316, 127.5095],
+  양평군: [37.4914, 127.4874]
 }
 
 function normalizeCity(raw) {
@@ -193,6 +227,16 @@ function detectSchema(headers) {
   ) {
     return 'tree_inventory'
   }
+  // 도시숲표준지 (파주): 표준조사구번호 + 수목활력도등급 + 위도/경도
+  if (has('표준조사구번호') || (has('표준지명') && has('수목활력도'))) return 'urban_forest_plot'
+  // 노선별 수종 피벗 (양평): 읍면/노선명 + 다수 수종 컬럼 + 연장
+  if (has('노선명') && has('연장') && (has('벚나무') || has('은행나무') || has('느티나무'))) return 'route_species_pivot'
+  // 노선별 가로수본수 (안산): 시군명 + 노선명 + 수종 + 가로수본수
+  if (has('노선명') && has('수종') && (has('가로수본수') || has('본수'))) return 'route_aggregated'
+  // 단목 + 수종코드 + EPSG:5186 좌표 (의왕)
+  if (has('수종코드') && has('식재일자') && has('위도') && has('경도')) return 'point_trees_coded'
+  // 단목 + 한글수종명 + 위경도 (광명)
+  if (has('가로수종류') && has('위도') && has('경도') && !has('도로구간')) return 'point_trees_simple'
   // 소나무숲: 시군 + 읍면 + 리(동) + 번지 + 면적 + 주요(수목|명칭) 조합
   if (
     has('시군') &&
@@ -205,6 +249,14 @@ function detectSchema(headers) {
   if (has('가로수') || (has('수종') && (has('시점') || has('종점')))) return 'street_tree'
   if (has('공원명') || has('공원구분')) return 'park'
   return 'unknown'
+}
+
+// 파일명에서 경기도 시군 추출. "경기도 광명시 가로수 ..." 또는 "경기도_광명시_..."
+function cityFromFilename(file) {
+  if (!file) return null
+  const m = file.match(/경기도[\s_]*([가-힣]+(?:시|군))/)
+  if (m && CITY_CENTROIDS[m[1]]) return m[1]
+  return null
 }
 
 function parseEstablishedYears(dateStr) {
@@ -245,18 +297,18 @@ function parsePineForest(row, idx) {
     : `${city} ${eupmyeon} ${ri} 소나무숲`
 
   return {
-    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-PINE-${String(idx).padStart(4, '0')}`,
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-PINE-${String(idx).padStart(4, '0')}`,
     name,
     type: 'pine_forest',
     city,
-    address: `경상북도 ${city} ${eupmyeon} ${ri} ${lot}`.trim(),
+    address: `경기도 ${city} ${eupmyeon} ${ri} ${lot}`.trim(),
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: areaHa > 0 ? Math.round(areaHa * 10000) : null,
     length_m: null,
     main_species: species,
     managing_agency: `${city} 산림녹지과`,
-    source_dataset: '산림청 아름다운 100대 소나무숲 정보 (경북)',
+    source_dataset: '산림청 아름다운 100대 소나무숲 정보 (경기)',
     source_url: 'https://www.data.go.kr/data/15032216/fileData.do',
     _coord_approx: true,
     _established_years: null // 소나무숲은 등재일 정보 없음
@@ -279,7 +331,7 @@ function parseStreetTree(row, idx) {
   }
   if (!city || !name) return null
 
-  // 경북 가로수길표준: 시작·종료 좌표가 따로 있으므로 평균(중점) 사용
+  // 경기 가로수길표준: 시작·종료 좌표가 따로 있으므로 평균(중점) 사용
   const startLat = Number(pickField(row, ['가로수길시작위도']))
   const startLng = Number(pickField(row, ['가로수길시작경도']))
   const endLat = Number(pickField(row, ['가로수길종료위도']))
@@ -297,8 +349,8 @@ function parseStreetTree(row, idx) {
     lng = c[1] + jitter(seedKey + 'lng')
     approx = true
   }
-  // 좌표가 경북 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
-  if (!inGyeongbukBbox(lat, lng)) {
+  // 좌표가 경기 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
+  if (!inGyeonggiBbox(lat, lng)) {
     const c = CITY_CENTROIDS[city]
     if (c) {
       const seedKey = `st-${city}-${name}-${idx}-fix`
@@ -323,18 +375,18 @@ function parseStreetTree(row, idx) {
   const plantedYears = parseEstablishedYears(pickField(row, ['식재년도']))
 
   return {
-    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-STREET-${String(idx).padStart(4, '0')}`,
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-STREET-${String(idx).padStart(4, '0')}`,
     name,
     type: 'street_tree',
     city,
-    address: address || `경상북도 ${city}`,
+    address: address || `경기도 ${city}`,
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: null,
     length_m: length > 0 ? length : null,
     main_species: species,
     managing_agency: agency,
-    source_dataset: '경상북도 가로수길정보표준데이터',
+    source_dataset: '경기도 가로수길정보표준데이터',
     source_url: 'https://www.data.go.kr/',
     _coord_approx: approx,
     _established_years: plantedYears
@@ -359,8 +411,8 @@ function parsePark(row, idx) {
     lng = c[1] + jitter(seedKey + 'lng')
     coordApprox = true
   }
-  // 좌표가 경북 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
-  if (!inGyeongbukBbox(lat, lng)) {
+  // 좌표가 경기 경계 밖이면 원본 CSV 입력 오류 — 시군 중심으로 보정
+  if (!inGyeonggiBbox(lat, lng)) {
     const c = CITY_CENTROIDS[city]
     if (c) {
       const seedKey = `pk-${city}-${name}-${idx}-fix`
@@ -377,11 +429,11 @@ function parsePark(row, idx) {
   const establishedYears = parseEstablishedYears(pickField(row, ['지정고시일']))
 
   return {
-    id: `GB-${city.replace(/(시|군)$/, '').toUpperCase()}-PARK-${String(idx).padStart(4, '0')}`,
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-PARK-${String(idx).padStart(4, '0')}`,
     name: ptype ? `${name} (${ptype})` : name,
     type: 'park',
     city,
-    address: address || `경상북도 ${city}`,
+    address: address || `경기도 ${city}`,
     latitude: round(lat, 6),
     longitude: round(lng, 6),
     area_m2: area > 0 ? area : null,
@@ -401,14 +453,14 @@ function round(n, p) {
 }
 
 // 산림청 가로수 현황 (단목 1M+ 행) → 도로구간별 가로수길 사이트로 집계.
-// 좌표계 EPSG:5186 → WGS84 변환. 경상북도만 필터.
+// 좌표계 EPSG:5186 → WGS84 변환. 경기도만 필터.
 function aggregateTreeInventory(rows, startCounter) {
   const groups = new Map() // key: city|segment → { ...accumulators }
   for (const row of rows) {
     const sido = pickField(row, ['시도', '시도명', '시군구명'])
-    if (!sido || !sido.includes('경상북도')) continue
-    // 시군구명 형식: "경상북도 안동시" / "경상북도 칠곡군"
-    const cityRaw = sido.replace(/^경상북도\s*/, '').trim()
+    if (!sido || !sido.includes('경기도')) continue
+    // 시군구명 형식: "경기도 수원시" / "경기도 가평군"
+    const cityRaw = sido.replace(/^경기도\s*/, '').trim()
     const city = normalizeCity(cityRaw)
     if (!city) continue
     const segment = pickField(row, ['도로구간명'])
@@ -459,7 +511,7 @@ function aggregateTreeInventory(rows, startCounter) {
       continue
     }
     if (!isFinite(lat) || !isFinite(lng)) continue
-    if (!inGyeongbukBbox(lat, lng)) continue
+    if (!inGyeonggiBbox(lat, lng)) continue
 
     // 우점 수종 (최다 빈도)
     let topSpecies = '미상'
@@ -480,11 +532,11 @@ function aggregateTreeInventory(rows, startCounter) {
 
     idx++
     sites.push({
-      id: `GB-${g.city.replace(/(시|군)$/, '').toUpperCase()}-AVENUE-${String(idx).padStart(4, '0')}`,
+      id: `GG-${g.city.replace(/(시|군)$/, '').toUpperCase()}-AVENUE-${String(idx).padStart(4, '0')}`,
       name: `${g.segment} (${g.city})`,
       type: 'street_tree',
       city: g.city,
-      address: g.startPt || g.endPt || `경상북도 ${g.city} ${g.segment}`,
+      address: g.startPt || g.endPt || `경기도 ${g.city} ${g.segment}`,
       latitude: round(lat, 6),
       longitude: round(lng, 6),
       area_m2: null,
@@ -503,10 +555,279 @@ function aggregateTreeInventory(rows, startCounter) {
   return sites
 }
 
+// 광명시 단목: 행정동별로 집계 → 가로수길 사이트
+function aggregatePointTreesSimple(rows, file, startCounter) {
+  const city = cityFromFilename(file)
+  if (!city) return []
+  const groups = new Map()
+  for (const row of rows) {
+    const dong = pickField(row, ['행정동', '읍면동', '동']) || '미상'
+    const species = pickField(row, ['가로수종류', '수종']) || '미상'
+    const lat = Number(pickField(row, ['위도']))
+    const lng = Number(pickField(row, ['경도']))
+    if (!isFinite(lat) || !isFinite(lng) || lat === 0) continue
+    if (!inGyeonggiBbox(lat, lng)) continue
+    const key = `${city}|${dong}`
+    if (!groups.has(key)) groups.set(key, { city, dong, xs: [], ys: [], speciesCount: new Map() })
+    const g = groups.get(key)
+    g.xs.push(lng); g.ys.push(lat)
+    g.speciesCount.set(species, (g.speciesCount.get(species) || 0) + 1)
+  }
+  const sites = []
+  let idx = startCounter
+  for (const g of groups.values()) {
+    const cx = g.xs.reduce((a, b) => a + b, 0) / g.xs.length
+    const cy = g.ys.reduce((a, b) => a + b, 0) / g.ys.length
+    let topSpecies = '미상', topCount = 0
+    for (const [s, c] of g.speciesCount) if (c > topCount) { topSpecies = s; topCount = c }
+    const speciesMix = [...g.speciesCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([s, c]) => `${s}(${c})`).join(', ')
+    idx++
+    sites.push({
+      id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-DONG-${String(idx).padStart(4, '0')}`,
+      name: `${g.dong} 가로수 (${city})`,
+      type: 'street_tree',
+      city,
+      address: `경기도 ${city} ${g.dong}`,
+      latitude: round(cy, 6), longitude: round(cx, 6),
+      area_m2: null, length_m: null,
+      main_species: topSpecies,
+      managing_agency: `${city} 산림공원과`,
+      source_dataset: `경기도 ${city} 가로수 현황 (지자체)`,
+      source_url: 'https://www.data.go.kr/',
+      _coord_approx: true,
+      _established_years: null,
+      _tree_count: g.xs.length,
+      _species_mix: speciesMix
+    })
+  }
+  return sites
+}
+
+// 의왕시 단목 (수종코드 + EPSG:5186 평면좌표): 행정동읍면코드별 집계
+// 컬럼명 "위도/경도"에 실제로는 EPSG:5186 X/Y 평면좌표가 들어있음 (공통 데이터 입력 관행)
+function aggregatePointTreesCoded(rows, file, startCounter) {
+  const city = cityFromFilename(file)
+  if (!city) return []
+  const groups = new Map()
+  for (const row of rows) {
+    const dongCode = pickField(row, ['행정동읍면코드']) || '미상'
+    const treeCode = pickField(row, ['수종코드']) || '미상'
+    const plantYmd = pickField(row, ['식재일자']) || ''
+    const dbh = Number(pickField(row, ['가로수직경']) || 0)
+    const x = Number(pickField(row, ['위도']))
+    const y = Number(pickField(row, ['경도']))
+    if (!isFinite(x) || !isFinite(y) || x === 0 || y === 0) continue
+    let lat, lng
+    try { [lng, lat] = proj4('EPSG:5186', 'EPSG:4326', [x, y]) } catch { continue }
+    if (!isFinite(lat) || !isFinite(lng) || !inGyeonggiBbox(lat, lng)) continue
+    const key = `${city}|${dongCode}`
+    if (!groups.has(key)) groups.set(key, {
+      city, dongCode, xs: [], ys: [], speciesCount: new Map(),
+      dbhSum: 0, dbhCount: 0, years: []
+    })
+    const g = groups.get(key)
+    g.xs.push(lng); g.ys.push(lat)
+    g.speciesCount.set(treeCode, (g.speciesCount.get(treeCode) || 0) + 1)
+    if (dbh > 0) { g.dbhSum += dbh; g.dbhCount++ }
+    if (plantYmd && plantYmd.length >= 4) {
+      const yr = Number(plantYmd.slice(0, 4))
+      if (yr > 1950 && yr <= TODAY.getFullYear()) g.years.push(yr)
+    }
+  }
+  const sites = []
+  let idx = startCounter
+  for (const g of groups.values()) {
+    const cx = g.xs.reduce((a, b) => a + b, 0) / g.xs.length
+    const cy = g.ys.reduce((a, b) => a + b, 0) / g.ys.length
+    // 수종코드(TRE002 등) → "혼효림" 일괄 치환. 원본 분포는 _species_mix에 보존.
+    const speciesMix = [...g.speciesCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([s, c]) => `${s}(${c})`).join(', ')
+    const meanDbh = g.dbhCount > 0 ? round(g.dbhSum / g.dbhCount, 1) : null
+    const avgYear = g.years.length ? Math.round(g.years.reduce((a, b) => a + b, 0) / g.years.length) : null
+    const years = avgYear ? TODAY.getFullYear() - avgYear : null
+    idx++
+    sites.push({
+      id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-DONG-${String(idx).padStart(4, '0')}`,
+      name: `${g.dongCode} 가로수 (${city})`,
+      type: 'street_tree',
+      city,
+      address: `경기도 ${city}`,
+      latitude: round(cy, 6), longitude: round(cx, 6),
+      area_m2: null, length_m: null,
+      main_species: '혼효림',
+      managing_agency: `${city} 산림공원과`,
+      source_dataset: `경기도 ${city} 가로수 현황 (보행안전지수)`,
+      source_url: 'https://www.data.go.kr/',
+      _coord_approx: true,
+      _established_years: years,
+      _tree_count: g.xs.length,
+      _mean_dbh_cm: meanDbh,
+      _species_mix: speciesMix
+    })
+  }
+  return sites
+}
+
+// 안산시 노선별 가로수 (한 행 = 한 도로구간, 좌표 없음)
+function parseRouteAggregated(row, idx) {
+  const cityRaw = pickField(row, ['시군명'])
+  const city = normalizeCity(cityRaw)
+  if (!city || !CITY_CENTROIDS[city]) return null
+  const route = pickField(row, ['노선명'])
+  if (!route) return null
+  const dong = pickField(row, ['행정동']) || ''
+  const segment = pickField(row, ['구간']) || ''
+  const segLen = Number(pickField(row, ['구간길이']) || 0)
+  const species = pickField(row, ['수종']) || '-'
+  const trees = Number(pickField(row, ['가로수본수']) || 0)
+  const c = CITY_CENTROIDS[city]
+  const seedKey = `route-${city}-${route}-${dong}-${segment}-${idx}`
+  return {
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-ROUTE-${String(idx).padStart(4, '0')}`,
+    name: dong ? `${route} (${dong})` : route,
+    type: 'street_tree',
+    city,
+    address: segment ? `경기도 ${city} ${segment}` : `경기도 ${city}`,
+    latitude: round(c[0] + jitter(seedKey + 'lat'), 6),
+    longitude: round(c[1] + jitter(seedKey + 'lng'), 6),
+    area_m2: null,
+    length_m: segLen > 0 ? segLen : null,
+    main_species: species,
+    managing_agency: `${city} 산림공원과`,
+    source_dataset: `경기도 ${city} 노선별 가로수 현황`,
+    source_url: 'https://www.data.go.kr/',
+    _coord_approx: true,
+    _established_years: null,
+    _tree_count: trees > 0 ? trees : null
+  }
+}
+
+// 양평군 관내 가로수 (수종 컬럼 피벗, 좌표 없음)
+function parseRouteSpeciesPivot(row, idx, file) {
+  const city = cityFromFilename(file)
+  if (!city || !CITY_CENTROIDS[city]) return null
+  const route = pickField(row, ['노선명'])
+  if (!route) return null
+  const dong = pickField(row, ['읍면']) || ''
+  const length = Number(pickField(row, ['연장']) || 0) // 단위: km
+  const speciesCols = ['벚나무', '은행나무', '이팝나무', '살구나무', '산수유', '느티나무', '소나무', '반송', '매실나무', '고로쇠']
+  let topSpecies = '혼효림', topCount = 0, total = 0
+  for (const s of speciesCols) {
+    const n = Number(row[s] || 0)
+    if (n > 0) {
+      total += n
+      if (n > topCount) { topSpecies = s; topCount = n }
+    }
+  }
+  if (total === 0) return null
+  const c = CITY_CENTROIDS[city]
+  const seedKey = `pivot-${city}-${dong}-${route}-${idx}`
+  return {
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-ROUTE-${String(idx).padStart(4, '0')}`,
+    name: dong ? `${route} (${dong})` : route,
+    type: 'street_tree',
+    city,
+    address: `경기도 ${city} ${dong}`.trim(),
+    latitude: round(c[0] + jitter(seedKey + 'lat'), 6),
+    longitude: round(c[1] + jitter(seedKey + 'lng'), 6),
+    area_m2: null,
+    length_m: length > 0 ? Math.round(length * 1000) : null,
+    main_species: topSpecies,
+    managing_agency: `${city} 산림공원과`,
+    source_dataset: `경기도 ${city} 관내 가로수 데이터`,
+    source_url: 'https://www.data.go.kr/',
+    _coord_approx: true,
+    _established_years: null,
+    _tree_count: total
+  }
+}
+
+// 파주시 도시숲표준지 (한 행 = 한 표준지, 좌표 + 15개 등급)
+function parseUrbanForestPlot(row, idx, file) {
+  const name = pickField(row, ['표준지명'])
+  if (!name) return null
+  const cityRaw = pickField(row, ['관리기관명']) || ''
+  let city = normalizeCity(cityRaw.replace(/(경기도|시청|군청)/g, ''))
+  if (!city) city = cityFromFilename(file)
+  if (!city || !CITY_CENTROIDS[city]) return null
+  const lat = Number(pickField(row, ['위도']))
+  const lng = Number(pickField(row, ['경도']))
+  if (!isFinite(lat) || !isFinite(lng) || lat === 0 || !inGyeonggiBbox(lat, lng)) return null
+  const dongName = pickField(row, ['읍면동명']) || ''
+  const area = Number(pickField(row, ['면적']) || 0)
+  const established = Number(pickField(row, ['조성연도']) || 0)
+  const years = established > 1900 ? TODAY.getFullYear() - established : null
+  const ptype = pickField(row, ['유형명']) || ''
+  const func = pickField(row, ['기능명']) || ''
+  const address = pickField(row, ['소재지도로명주소', '소재지지번주소']) || ''
+  const vitality = Number(pickField(row, ['수목활력도등급']) || 0)
+  const biodiv = Number(pickField(row, ['종다양성등급']) || 0)
+  const mortality = Number(pickField(row, ['고사율등급']) || 0)
+  const soilDrain = Number(pickField(row, ['배수등급']) || 0)
+  return {
+    id: `GG-${city.replace(/(시|군)$/, '').toUpperCase()}-FOREST-${String(idx).padStart(4, '0')}`,
+    name: ptype ? `${name} (${ptype})` : name,
+    type: 'park',
+    city,
+    address: address || `경기도 ${city} ${dongName}`,
+    latitude: round(lat, 6),
+    longitude: round(lng, 6),
+    area_m2: area > 0 ? area : null,
+    length_m: null,
+    main_species: '혼효림',
+    managing_agency: cityRaw || `${city} 산림공원과`,
+    source_dataset: `경기도 ${city} 도시숲표준지 현황`,
+    source_url: 'https://www.data.go.kr/',
+    _coord_approx: false,
+    _established_years: years,
+    _forest_type: ptype,
+    _forest_function: func,
+    _vitality_grade: vitality > 0 ? vitality : null,
+    _biodiversity_grade: biodiv > 0 ? biodiv : null,
+    _mortality_grade: mortality > 0 ? mortality : null,
+    _drainage_grade: soilDrain > 0 ? soilDrain : null
+  }
+}
+
 // 시연용 위험요인 시드: 시군/유형/순번 기반으로 결정론적으로 0~100 분포 생성
 function seededScore(seed, base) {
   const h = Math.abs(hash(seed))
   return Math.min(100, Math.max(0, base + (h % 30) - 15))
+}
+
+// SDR (Stand/Stocking Density Ratio) — 임분 밀도 비율, 과밀 지표
+// 가로수길은 본수/길이(본/m), 산림형은 본수/면적(본/ha)으로 산출.
+//   임계값 (가로수길): 0.25본/m 이상=과밀, 0.10~0.25=정상, 0.10 미만=여유
+//   임계값 (소나무숲): 1500본/ha 이상=과밀, 500~1500=정상, 500 미만=여유
+// 과밀일수록 광·수분 경쟁 ↑ → 개별 수목 활력 ↓ → 식생 취약성 +가산
+function sdrAdjustment(site) {
+  if (!site._tree_count) return 0
+  // street_tree: 본/m
+  if (site.type === 'street_tree' && site.length_m > 0) {
+    const density = site._tree_count / site.length_m
+    site._sdr_density = Math.round(density * 1000) / 1000 // 본/m
+    site._sdr_unit = '본/m'
+    if (density >= 0.30) return 15  // 매우 과밀
+    if (density >= 0.20) return 10  // 과밀
+    if (density >= 0.10) return 0   // 정상
+    return -5                       // 여유 (수목 활력 ↑)
+  }
+  // pine_forest: 본/ha (area_m2 → ha)
+  if (site.type === 'pine_forest' && site.area_m2 > 0) {
+    const density = site._tree_count / (site.area_m2 / 10000)
+    site._sdr_density = Math.round(density)
+    site._sdr_unit = '본/ha'
+    if (density >= 2000) return 15
+    if (density >= 1500) return 10
+    if (density >= 500) return 0
+    return -5
+  }
+  return 0
 }
 
 // 자산 노후도 → 점수 (조성·식재 후 경과년수 proxy)
@@ -571,20 +892,117 @@ function damageHistoryFromCity(city) {
   }
 }
 
+// 도시숲표준지 등급(1~5, 1=최상) → 위험점수(0~100, 100=최위험)
+//   파주시 도시숲표준지 현황의 사이트별 실측 등급. 활력도·종다양성·고사율·배수 등급을
+//   기존 6요인 점수에 직접 매핑한다. (시군 단위 시뮬레이션보다 정밀)
+function vegetationScoreFromGrades(site) {
+  if (site._vitality_grade == null) return null
+  // 활력도 1=건강 → 20점, 5=고사 직전 → 80점
+  const v = Number(site._vitality_grade)
+  let score = 20 + (v - 1) * 15
+  // 종다양성 보정 (1=풍부 → -5, 5=빈약 → +10)
+  if (site._biodiversity_grade != null) {
+    const b = Number(site._biodiversity_grade)
+    score += (b - 1) * 3.75 - 5
+  }
+  return Math.max(0, Math.min(100, Math.round(score)))
+}
+
+function damageScoreFromGrades(site) {
+  if (site._mortality_grade == null) return null
+  const m = Number(site._mortality_grade)
+  return Math.max(0, Math.min(100, Math.round(15 + (m - 1) * 17.5)))
+}
+
+function soilScoreFromGrades(site) {
+  if (site._drainage_grade == null) return null
+  const d = Number(site._drainage_grade)
+  return Math.max(0, Math.min(100, Math.round(25 + (d - 1) * 13))) // 1=우수→25, 5=불량→77
+}
+
 function assignRisk(site) {
   const seed = site.id
 
-  // (1) 식생·수종 취약성: 실데이터 (수종 매트릭스)
-  const vegetation_score = vegetationScoreFromSpecies(site.main_species)
+  // PNU 캐시 주입 (VWorld 결과)
+  if (!site._pnu && SITE_PNU_CACHE[site.id]) site._pnu = SITE_PNU_CACHE[site.id]
+  // 경기기후플랫폼 통합 데이터 주입
+  const ggc = GG_CLIMATE[site.id] || null
+  if (ggc) {
+    if (ggc.tree_cvg != null) site._tree_canopy_cvg = ggc.tree_cvg
+    if (ggc.tree_avg_hgt != null) site._tree_canopy_avg_hgt = ggc.tree_avg_hgt
+    if (ggc.forest_cbn_abpvl != null) site._forest_carbon_uptake = ggc.forest_cbn_abpvl
+    if (ggc.emd_park_score != null) site._emd_park_score = ggc.emd_park_score
+    if (ggc.flood_risk_idx != null) site._flood_risk_idx = ggc.flood_risk_idx
+    if (ggc.landslide_grade1) site._landslide_grade1 = true
+    if (ggc.landslide_weak) site._landslide_weak = true
+  }
+
+  // (1) 식생·수종 취약성: 도시숲표준지 등급 > 수관폐쇄율(tree_cvg) > 수종 매트릭스
+  //     + SDR(과밀도) 가산
+  let vegetation_score
+  const vegGrade = vegetationScoreFromGrades(site)
+  if (vegGrade != null) {
+    vegetation_score = vegGrade
+  } else if (ggc?.tree_cvg != null && ggc.tree_cvg > 0) {
+    const cvg = Math.max(0, Math.min(1, ggc.tree_cvg))
+    const cvgScore = 85 - cvg * 60 // 0 → 85, 1 → 25
+    const speciesScore = vegetationScoreFromSpecies(site.main_species)
+    vegetation_score = Math.round((cvgScore + speciesScore) / 2)
+  } else {
+    vegetation_score = vegetationScoreFromSpecies(site.main_species)
+  }
+  // SDR 가산 (과밀 → 식생 취약성 ↑, 여유 → ↓)
+  const sdrAdj = sdrAdjustment(site)
+  if (sdrAdj !== 0) {
+    vegetation_score = Math.max(0, Math.min(100, vegetation_score + sdrAdj))
+    site._sdr_adjustment = sdrAdj
+  }
 
   // (2) 관리공백/노후도: 조성·식재 후 경과년수 기반 (proxy)
-  const gap = managementGapFromAge(site._established_years)
+  let gap = managementGapFromAge(site._established_years)
+  // 도시공원은 읍면동 공원평가 점수에 따라 관리공백 가산/감산
+  if (site.type === 'park' && ggc?.emd_park_score != null) {
+    const ps = ggc.emd_park_score
+    let bonus = 0
+    if (ps < 50) bonus = (50 - ps) * 0.3 // 서비스 부족 → 관리 우선순위 ↑
+    else if (ps > 70) bonus = (70 - ps) * 0.2
+    gap = { score: Math.round(Math.max(15, Math.min(95, gap.score + bonus))), days: gap.days }
+  }
 
   // (3) 산불·기상·토양·피해이력: 외부 API/공식 통계 실데이터 (있으면)
   const fire = fireRiskFromCity(site.city)
   const weather = weatherStressFromCity(site.city)
   const soil = soilFromCity(site.city)
   const damage = damageHistoryFromCity(site.city)
+  // 도시숲표준지 등급 (있으면 시군 단위보다 우선)
+  const soilGrade = soilScoreFromGrades(site)
+  const damageGrade = damageScoreFromGrades(site)
+  // 사이트별 PNU 토양 (있으면 모든 시군 단위·등급보다 우선) — score 있는 경우만 신뢰
+  const _rawSiteSoil = site._pnu && SITE_SOIL_CACHE[site._pnu]
+  const siteSoil = _rawSiteSoil && typeof _rawSiteSoil.score === 'number' ? _rawSiteSoil : null
+  // 경기기후플랫폼 토양 (산사태 + 토양탄소취약성)
+  let ggcSoilScore = null
+  if (ggc) {
+    const parts = []
+    const weights = []
+    if (ggc.landslide_grade1) { parts.push(85); weights.push(2) }
+    else if (ggc.landslide_weak) { parts.push(65); weights.push(1.5) }
+    if (ggc.soil_cbn_vul != null) {
+      parts.push(30 + Math.min(1, Math.max(0, ggc.soil_cbn_vul)) * 50)
+      weights.push(1)
+    }
+    if (parts.length > 0) {
+      const wsum = weights.reduce((a, b) => a + b, 0)
+      ggcSoilScore = Math.round(parts.reduce((a, b, i) => a + b * weights[i], 0) / wsum)
+    }
+  }
+  // 피해이력: 산불 + 홍수위험 가중평균
+  let combinedDamage = null
+  if (ggc?.flood_risk_idx != null) {
+    const floodScore = 15 + Math.min(1, Math.max(0, ggc.flood_risk_idx)) * 70
+    if (damage) combinedDamage = Math.round(damage.score * 0.6 + floodScore * 0.4)
+    else combinedDamage = Math.round(floodScore)
+  }
 
   // (4) Fallback - 유형별 시뮬레이션
   const base = {
@@ -594,26 +1012,51 @@ function assignRisk(site) {
     forest_adjacent: { fire: 70, weather: 60, soil: 50, damage: 50 }
   }[site.type] || { fire: 40, weather: 50, soil: 50, damage: 40 }
 
+  // 점수 우선순위:
+  //   토양: 사이트 PNU 토양 > 도시숲표준지 등급 > 경기기후(산사태·취약성) > 시군 농진청 > simulation
+  //   피해이력: 도시숲표준지 등급 > 산불+홍수 조합 > 산불(시군) > simulation
+  const soilFinal =
+    siteSoil ? siteSoil.score :
+    soilGrade != null ? soilGrade :
+    ggcSoilScore != null ? ggcSoilScore :
+    soil ? soil.score : seededScore(seed + 's', base.soil)
+  const damageFinal =
+    damageGrade != null ? damageGrade :
+    combinedDamage != null ? combinedDamage :
+    damage ? damage.score : seededScore(seed + 'd', base.damage)
   return {
     weather_stress_score: weather ? weather.score : seededScore(seed + 'w', base.weather),
     fire_risk_score: fire ? fire.score : seededScore(seed + 'f', base.fire),
     vegetation_score,
-    soil_score: soil ? soil.score : seededScore(seed + 's', base.soil),
+    soil_score: soilFinal,
     management_gap_score: gap.score,
-    damage_history_score: damage ? damage.score : seededScore(seed + 'd', base.damage),
+    damage_history_score: damageFinal,
     last_management_days: gap.days
   }
 }
 
 // 각 위험요인의 데이터 출처 (사이트별로 동적 결정)
 function riskSources(site) {
+  const sitePnu = site._pnu || SITE_PNU_CACHE[site.id]
+  const siteSoil = sitePnu && SITE_SOIL_CACHE[sitePnu]
+  const ggc = GG_CLIMATE[site.id]
+  const hasGgcSoil = ggc && (ggc.landslide_grade1 || ggc.landslide_weak || ggc.soil_cbn_vul != null)
+  const hasGgcDamage = ggc && ggc.flood_risk_idx != null
+  const hasGgcVeg = ggc && ggc.tree_cvg != null
   return {
     weather_stress_score: weatherStressFromCity(site.city) ? 'real' : 'simulation',
     fire_risk_score: fireRiskFromCity(site.city) ? 'real' : 'simulation',
-    vegetation_score: 'real',
-    soil_score: soilFromCity(site.city) ? 'real' : 'simulation',
+    vegetation_score: 'real', // 수종 매트릭스·등급·tree_cvg 모두 실데이터
+    soil_score:
+      siteSoil ? 'real' :
+      site._drainage_grade != null ? 'real' :
+      hasGgcSoil ? 'real' :
+      soilFromCity(site.city) ? 'real' : 'simulation',
     management_gap_score: site._established_years != null ? 'proxy' : 'simulation',
-    damage_history_score: damageHistoryFromCity(site.city) ? 'real' : 'simulation'
+    damage_history_score:
+      site._mortality_grade != null ? 'real' :
+      hasGgcDamage ? 'real' :
+      damageHistoryFromCity(site.city) ? 'real' : 'simulation'
   }
 }
 
@@ -629,7 +1072,7 @@ function main() {
   }
   if (sources.length === 0) {
     console.error(
-      `CSV 없음 — data/source-csv 또는 data/raw 폴더에 경북 공공데이터 CSV를 두세요.`
+      `CSV 없음 — data/source-csv 또는 data/raw 폴더에 경기 공공데이터 CSV를 두세요.`
     )
     process.exit(1)
   }
@@ -676,8 +1119,14 @@ function main() {
     console.log(`[${schema}] ${file}: ${rows.length}행`)
 
     // tree_inventory: 단목 1M+ 행을 도로구간별로 집계 → 가로수길 사이트
-    if (schema === 'tree_inventory') {
-      const sites = aggregateTreeInventory(rows, counter)
+    // point_trees_simple/coded: 지자체 단목 CSV → 행정동별 집계 → 가로수길 사이트
+    if (schema === 'tree_inventory' || schema === 'point_trees_simple' || schema === 'point_trees_coded') {
+      const sites =
+        schema === 'tree_inventory'
+          ? aggregateTreeInventory(rows, counter)
+          : schema === 'point_trees_simple'
+          ? aggregatePointTreesSimple(rows, file, counter)
+          : aggregatePointTreesCoded(rows, file, counter)
       counter += sites.length
       for (const site of sites) {
         const dedupKey = [
@@ -697,10 +1146,12 @@ function main() {
         out.push(site)
         counts['street_tree'] = (counts['street_tree'] || 0) + 1
       }
-      console.log(`  → 도로구간 집계: ${sites.length}개 가로수길 사이트`)
+      console.log(`  → 집계: ${sites.length}개 사이트`)
       continue
     }
 
+    // 파일명 기반 파서 (양평·파주처럼 CSV에 시군 컬럼 없는 경우)
+    const needsFile = schema === 'route_species_pivot' || schema === 'urban_forest_plot'
     const parser =
       schema === 'pine_forest'
         ? parsePineForest
@@ -708,6 +1159,12 @@ function main() {
         ? parseStreetTree
         : schema === 'park'
         ? parsePark
+        : schema === 'route_aggregated'
+        ? parseRouteAggregated
+        : schema === 'route_species_pivot'
+        ? parseRouteSpeciesPivot
+        : schema === 'urban_forest_plot'
+        ? parseUrbanForestPlot
         : null
     if (!parser) {
       console.warn(`  → 스키마 미인식, 건너뜀: ${Object.keys(rows[0]).join(', ')}`)
@@ -716,7 +1173,7 @@ function main() {
 
     for (const row of rows) {
       counter++
-      const site = parser(row, counter)
+      const site = needsFile ? parser(row, counter, file) : parser(row, counter)
       if (!site) continue
       // 중복 키: 유형+시군+명칭+좌표(소수 3자리 ≈ 100m 이내)
       const dedupKey = [
@@ -738,9 +1195,44 @@ function main() {
     }
   }
 
+  // 광주시 Shapefile 사이트 통합 (사전 생성된 data/external/gwangju_trees.json)
+  // 산림청 전국 데이터에 광주시가 누락되어 별도 ETL 결과를 머지.
+  const gwangjuFile = path.join(ROOT, 'data', 'external', 'gwangju_trees.json')
+  if (fs.existsSync(gwangjuFile)) {
+    try {
+      const gwSites = JSON.parse(fs.readFileSync(gwangjuFile, 'utf8'))
+      let added = 0
+      for (const site of gwSites) {
+        const dedupKey = [
+          site.type,
+          site.city,
+          site.name,
+          site.latitude.toFixed(3),
+          site.longitude.toFixed(3)
+        ].join('|')
+        if (seenKey.has(dedupKey)) {
+          dedupedCount++
+          continue
+        }
+        seenKey.add(dedupKey)
+        site.risk = assignRisk(site)
+        site.risk_sources = riskSources(site)
+        out.push(site)
+        added++
+      }
+      counts['gwangju_shapefile'] = added
+      console.log(`[gwangju_shapefile] ${gwangjuFile.split(/[\\/]/).pop()}: ${added}개 사이트 통합`)
+    } catch (e) {
+      console.warn(`[!] gwangju_trees.json 통합 실패: ${e.message}`)
+    }
+  }
+
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true })
   fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2), 'utf8')
+  // src/data/sites_real.json은 빈 스텁 — 런타임에 public/sites_real.json을 fetch
+  fs.writeFileSync(STUB_FILE, '[]\n', 'utf8')
   console.log(`\n생성: ${OUT_FILE}`)
+  console.log(`스텁: ${STUB_FILE} (런타임 fetch 분리)`)
   console.log(`총 ${out.length}개 사이트:`, counts)
   if (dedupedCount > 0) console.log(`중복 제거: ${dedupedCount}개`)
 }

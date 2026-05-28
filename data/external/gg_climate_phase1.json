@@ -1,0 +1,387 @@
+{
+  "_summary": "경기기후플랫폼 Phase1 - 시군 홍수·공원 점수",
+  "fetched_at": "2026-05-28T13:12:13.657Z",
+  "source": "경기기후플랫폼 WFS (sgg_flod_dngr_evl, sigun_park_scr)",
+  "flood_by_city": {
+    "화성시": {
+      "flood_risk_idx": 0.61487312,
+      "oldbuld_idx": 0.7,
+      "ppltn_idx": 0.7,
+      "crtr_yr": "2023"
+    },
+    "광주시": {
+      "flood_risk_idx": 0.63332881,
+      "oldbuld_idx": 0.8,
+      "ppltn_idx": 0.8,
+      "crtr_yr": "2023"
+    },
+    "양주시": {
+      "flood_risk_idx": 0.25783688,
+      "oldbuld_idx": 0.3,
+      "ppltn_idx": 0.3,
+      "crtr_yr": "2023"
+    },
+    "포천시": {
+      "flood_risk_idx": 0.50413896,
+      "oldbuld_idx": 0.4,
+      "ppltn_idx": 0.3,
+      "crtr_yr": "2023"
+    },
+    "여주시": {
+      "flood_risk_idx": 0.67973945,
+      "oldbuld_idx": 0.3,
+      "ppltn_idx": 0.4,
+      "crtr_yr": "2023"
+    },
+    "연천군": {
+      "flood_risk_idx": 0.67376849,
+      "oldbuld_idx": 0.6,
+      "ppltn_idx": 0.2,
+      "crtr_yr": "2023"
+    },
+    "가평군": {
+      "flood_risk_idx": 0.74935541,
+      "oldbuld_idx": 0.6,
+      "ppltn_idx": 0.4,
+      "crtr_yr": "2023"
+    },
+    "양평군": {
+      "flood_risk_idx": 0.56344144,
+      "oldbuld_idx": 0.8,
+      "ppltn_idx": 0.6,
+      "crtr_yr": "2023"
+    },
+    "수원시": {
+      "flood_risk_idx": 0.2734428,
+      "oldbuld_idx": 0.9,
+      "ppltn_idx": 0.9,
+      "crtr_yr": "2023"
+    },
+    "성남시": {
+      "flood_risk_idx": 0.24440223,
+      "oldbuld_idx": 0.1,
+      "ppltn_idx": 0.1,
+      "crtr_yr": "2023"
+    },
+    "의정부시": {
+      "flood_risk_idx": 0.23395305,
+      "oldbuld_idx": 0.2,
+      "ppltn_idx": 0.5,
+      "crtr_yr": "2023"
+    },
+    "안양시": {
+      "flood_risk_idx": 0.30614737,
+      "oldbuld_idx": 1,
+      "ppltn_idx": 1,
+      "crtr_yr": "2023"
+    },
+    "부천시": {
+      "flood_risk_idx": 0.23056046,
+      "oldbuld_idx": 0.4,
+      "ppltn_idx": 0.4,
+      "crtr_yr": "2023"
+    },
+    "광명시": {
+      "flood_risk_idx": 0.39367621,
+      "oldbuld_idx": 1,
+      "ppltn_idx": 1,
+      "crtr_yr": "2023"
+    },
+    "평택시": {
+      "flood_risk_idx": 0.71637943,
+      "oldbuld_idx": 1,
+      "ppltn_idx": 0.9,
+      "crtr_yr": "2023"
+    },
+    "동두천시": {
+      "flood_risk_idx": 0.10937712,
+      "oldbuld_idx": 0.1,
+      "ppltn_idx": 0.1,
+      "crtr_yr": "2023"
+    },
+    "안산시": {
+      "flood_risk_idx": 0.29366264,
+      "oldbuld_idx": 0.3,
+      "ppltn_idx": 0.3,
+      "crtr_yr": "2023"
+    },
+    "고양시": {
+      "flood_risk_idx": 0.47971231,
+      "oldbuld_idx": 1,
+      "ppltn_idx": 1,
+      "crtr_yr": "2023"
+    },
+    "과천시": {
+      "flood_risk_idx": 0.24073823,
+      "oldbuld_idx": 0.1,
+      "ppltn_idx": 0.1,
+      "crtr_yr": "2023"
+    },
+    "구리시": {
+      "flood_risk_idx": 0.38553399,
+      "oldbuld_idx": 0.9,
+      "ppltn_idx": 0.8,
+      "crtr_yr": "2023"
+    },
+    "남양주시": {
+      "flood_risk_idx": 0.66169087,
+      "oldbuld_idx": 0.5,
+      "ppltn_idx": 0.7,
+      "crtr_yr": "2023"
+    },
+    "오산시": {
+      "flood_risk_idx": 0.29162709,
+      "oldbuld_idx": 0.9,
+      "ppltn_idx": 0.6,
+      "crtr_yr": "2023"
+    },
+    "시흥시": {
+      "flood_risk_idx": 0.46722758,
+      "oldbuld_idx": 0.6,
+      "ppltn_idx": 0.4,
+      "crtr_yr": "2023"
+    },
+    "군포시": {
+      "flood_risk_idx": 0.16257294,
+      "oldbuld_idx": 0.6,
+      "ppltn_idx": 0.3,
+      "crtr_yr": "2023"
+    },
+    "의왕시": {
+      "flood_risk_idx": 0.21848283,
+      "oldbuld_idx": 0.2,
+      "ppltn_idx": 0.4,
+      "crtr_yr": "2023"
+    },
+    "하남시": {
+      "flood_risk_idx": 0.40697517,
+      "oldbuld_idx": 0.5,
+      "ppltn_idx": 0.9,
+      "crtr_yr": "2023"
+    },
+    "용인시": {
+      "flood_risk_idx": 0.55095671,
+      "oldbuld_idx": 0.8,
+      "ppltn_idx": 0.9,
+      "crtr_yr": "2023"
+    },
+    "파주시": {
+      "flood_risk_idx": 0.65476998,
+      "oldbuld_idx": 0.7,
+      "ppltn_idx": 0.8,
+      "crtr_yr": "2023"
+    },
+    "이천시": {
+      "flood_risk_idx": 0.75396933,
+      "oldbuld_idx": 0.7,
+      "ppltn_idx": 0.7,
+      "crtr_yr": "2023"
+    },
+    "안성시": {
+      "flood_risk_idx": 0.90365043,
+      "oldbuld_idx": 0.9,
+      "ppltn_idx": 0.7,
+      "crtr_yr": "2023"
+    },
+    "김포시": {
+      "flood_risk_idx": 0.57606188,
+      "oldbuld_idx": 0.7,
+      "ppltn_idx": 1,
+      "crtr_yr": "2023"
+    }
+  },
+  "park_by_city": {
+    "수원시": {
+      "snths_scr": 65.23437156,
+      "grbt_area_rt": 0.09077609,
+      "bnt_ppltn_rt": 29.24789238,
+      "crtr_ymd": "20240630"
+    },
+    "성남시": {
+      "snths_scr": 67.13730132,
+      "grbt_area_rt": 0.07204577,
+      "bnt_ppltn_rt": 47.54943996,
+      "crtr_ymd": "20240630"
+    },
+    "안양시": {
+      "snths_scr": 57.73401466,
+      "grbt_area_rt": 0.05503939,
+      "bnt_ppltn_rt": 39.59048292,
+      "crtr_ymd": "20240630"
+    },
+    "안산시": {
+      "snths_scr": 64.15745301,
+      "grbt_area_rt": 0.05484475,
+      "bnt_ppltn_rt": 39.86960667,
+      "crtr_ymd": "20240630"
+    },
+    "고양시": {
+      "snths_scr": 54.74119988,
+      "grbt_area_rt": 0.04559574,
+      "bnt_ppltn_rt": 27.26693358,
+      "crtr_ymd": "20240630"
+    },
+    "용인시": {
+      "snths_scr": 51.46304136,
+      "grbt_area_rt": 0.03290133,
+      "bnt_ppltn_rt": 34.98401619,
+      "crtr_ymd": "20240630"
+    },
+    "광주시": {
+      "snths_scr": 30.30979549,
+      "grbt_area_rt": 0.01859213,
+      "bnt_ppltn_rt": 12.09264157,
+      "crtr_ymd": "20240630"
+    },
+    "화성시": {
+      "snths_scr": 55.21518439,
+      "grbt_area_rt": 0.03937039,
+      "bnt_ppltn_rt": 16.79804573,
+      "crtr_ymd": "20240630"
+    },
+    "군포시": {
+      "snths_scr": 60.11738957,
+      "grbt_area_rt": 0.07470398,
+      "bnt_ppltn_rt": 32.8977121,
+      "crtr_ymd": "20240630"
+    },
+    "여주시": {
+      "snths_scr": 27.94334144,
+      "grbt_area_rt": 0.01397867,
+      "bnt_ppltn_rt": 3.32461841,
+      "crtr_ymd": "20240630"
+    },
+    "남양주시": {
+      "snths_scr": 43.43026001,
+      "grbt_area_rt": 0.02401243,
+      "bnt_ppltn_rt": 15.74240436,
+      "crtr_ymd": "20240630"
+    },
+    "평택시": {
+      "snths_scr": 48.80256481,
+      "grbt_area_rt": 0.02692453,
+      "bnt_ppltn_rt": 32.64377783,
+      "crtr_ymd": "20240630"
+    },
+    "양평군": {
+      "snths_scr": 27.82601411,
+      "grbt_area_rt": 0.00871546,
+      "bnt_ppltn_rt": 9.76954062,
+      "crtr_ymd": "20240630"
+    },
+    "과천시": {
+      "snths_scr": 63.56939732,
+      "grbt_area_rt": 0.03497783,
+      "bnt_ppltn_rt": 40.05598868,
+      "crtr_ymd": "20240630"
+    },
+    "하남시": {
+      "snths_scr": 57.41643014,
+      "grbt_area_rt": 0.03740272,
+      "bnt_ppltn_rt": 34.6047666,
+      "crtr_ymd": "20240630"
+    },
+    "포천시": {
+      "snths_scr": 17.58323755,
+      "grbt_area_rt": 0.0077238,
+      "bnt_ppltn_rt": 2.98438381,
+      "crtr_ymd": "20240630"
+    },
+    "이천시": {
+      "snths_scr": 38.0647047,
+      "grbt_area_rt": 0.01745973,
+      "bnt_ppltn_rt": 10.33618917,
+      "crtr_ymd": "20240630"
+    },
+    "연천군": {
+      "snths_scr": 36.37948623,
+      "grbt_area_rt": 0.00340301,
+      "bnt_ppltn_rt": 25.43884874,
+      "crtr_ymd": "20240630"
+    },
+    "가평군": {
+      "snths_scr": 33.89443381,
+      "grbt_area_rt": 0.00529603,
+      "bnt_ppltn_rt": 4.68254768,
+      "crtr_ymd": "20240630"
+    },
+    "양주시": {
+      "snths_scr": 48.96032079,
+      "grbt_area_rt": 0.01704199,
+      "bnt_ppltn_rt": 17.14581089,
+      "crtr_ymd": "20240630"
+    },
+    "김포시": {
+      "snths_scr": 54.5726653,
+      "grbt_area_rt": 0.02881849,
+      "bnt_ppltn_rt": 38.75738528,
+      "crtr_ymd": "20240630"
+    },
+    "구리시": {
+      "snths_scr": 54.79195637,
+      "grbt_area_rt": 0.0499545,
+      "bnt_ppltn_rt": 23.56365169,
+      "crtr_ymd": "20240630"
+    },
+    "의정부시": {
+      "snths_scr": 54.31253446,
+      "grbt_area_rt": 0.05270682,
+      "bnt_ppltn_rt": 25.07352568,
+      "crtr_ymd": "20240630"
+    },
+    "의왕시": {
+      "snths_scr": 61.16865147,
+      "grbt_area_rt": 0.05615819,
+      "bnt_ppltn_rt": 40.24845595,
+      "crtr_ymd": "20240630"
+    },
+    "시흥시": {
+      "snths_scr": 57.6405718,
+      "grbt_area_rt": 0.06417668,
+      "bnt_ppltn_rt": 20.67592161,
+      "crtr_ymd": "20240630"
+    },
+    "안성시": {
+      "snths_scr": 33.20421337,
+      "grbt_area_rt": 0.01661155,
+      "bnt_ppltn_rt": 9.70246406,
+      "crtr_ymd": "20240630"
+    },
+    "파주시": {
+      "snths_scr": 42.75493198,
+      "grbt_area_rt": 0.01792976,
+      "bnt_ppltn_rt": 11.04410766,
+      "crtr_ymd": "20240630"
+    },
+    "부천시": {
+      "snths_scr": 54.44173166,
+      "grbt_area_rt": 0.07318049,
+      "bnt_ppltn_rt": 43.50715873,
+      "crtr_ymd": "20240630"
+    },
+    "동두천시": {
+      "snths_scr": 46.11650664,
+      "grbt_area_rt": 0.01477709,
+      "bnt_ppltn_rt": 13.51312484,
+      "crtr_ymd": "20240630"
+    },
+    "광명시": {
+      "snths_scr": 56.81349863,
+      "grbt_area_rt": 0.06072083,
+      "bnt_ppltn_rt": 35.80534601,
+      "crtr_ymd": "20240630"
+    },
+    "오산시": {
+      "snths_scr": 56.50643104,
+      "grbt_area_rt": 0.07449346,
+      "bnt_ppltn_rt": 35.59226475,
+      "crtr_ymd": "20240630"
+    },
+    "경기도": {
+      "snths_scr": 0,
+      "grbt_area_rt": 0,
+      "bnt_ppltn_rt": 29.027598033,
+      "crtr_ymd": "20240630"
+    }
+  }
+}

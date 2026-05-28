@@ -48,15 +48,15 @@ export default function HeatmapView({ sites, onCityClick, selectedCity }) {
           시군별 6요인 위험도 히트맵
         </div>
         <div className="mt-0.5 text-[11px] text-slate-500">
-          경북 {matrix.length}개 시군 · 총 {matrix.reduce((a, c) => a + c.count, 0)}개 사이트 ·
+          경기 {matrix.length}개 시군 · 총 {matrix.reduce((a, c) => a + c.count, 0)}개 사이트 ·
           각 셀은 시군 내 평균 점수. 클릭 시 해당 시군으로 필터링됩니다.
         </div>
       </div>
 
       <table className="text-xs">
-        <thead>
+        <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_0_#e2e8f0]">
           <tr className="border-b border-slate-200">
-            <th className="sticky left-0 bg-white px-2 py-2 text-left font-medium text-slate-500">
+            <th className="sticky left-0 z-20 bg-white px-2 py-2 text-left font-medium text-slate-500">
               시군
             </th>
             <th className="px-2 py-2 text-right font-medium text-slate-500">
@@ -104,19 +104,19 @@ export default function HeatmapView({ sites, onCityClick, selectedCity }) {
                   isSel ? 'bg-forest-50/70' : ''
                 }`}
               >
-                <td className="sticky left-0 whitespace-nowrap bg-inherit px-2 py-1.5 font-semibold text-slate-800">
+                <td className="sticky left-0 whitespace-nowrap bg-inherit px-2 py-0.5 font-semibold text-slate-800">
                   {row.city}
                 </td>
-                <td className="px-2 py-1.5 text-right tabular-nums text-slate-600">
+                <td className="px-2 py-0.5 text-right tabular-nums text-slate-600">
                   {row.count}
                 </td>
                 {FACTOR_KEYS.map((k) => {
                   const v = Math.round(row.factors[k])
                   const st = cellStyle(v)
                   return (
-                    <td key={k} className="px-1 py-1">
+                    <td key={k} className="px-1 py-0.5">
                       <div
-                        className="mx-auto flex h-8 w-12 items-center justify-center rounded-md text-[12px] font-bold tabular-nums"
+                        className="mx-auto flex h-6 w-11 items-center justify-center rounded-md text-[11px] font-bold tabular-nums"
                         style={{ background: st.bg, color: st.fg }}
                       >
                         {v}
@@ -124,9 +124,9 @@ export default function HeatmapView({ sites, onCityClick, selectedCity }) {
                     </td>
                   )
                 })}
-                <td className="px-1 py-1">
+                <td className="px-1 py-0.5">
                   <div
-                    className="mx-auto flex h-9 w-14 items-center justify-center rounded-md text-sm font-bold tabular-nums"
+                    className="mx-auto flex h-7 w-12 items-center justify-center rounded-md text-[12px] font-bold tabular-nums"
                     style={(() => {
                       const st = cellStyle(row.total)
                       return { background: st.bg, color: st.fg }

@@ -6,20 +6,24 @@ import { gradeColor } from '../lib/risk.js'
 import { TYPE_LABELS } from '../data/sites.js'
 
 // 사이트 마커 (divIcon — MarkerClusterGroup이 일반 Marker만 클러스터링하므로 CircleMarker 대신 사용)
-function makeMarkerIcon(grade, isSelected) {
+// 좌표 근사 사이트(_coord_approx=true)는 점선 테두리로 정직성 표시
+function makeMarkerIcon(grade, isSelected, approx = false) {
   const color = gradeColor(grade) || '#94a3b8'
   const size = isSelected ? 22 : 14
+  const border = approx
+    ? `2px dashed white; outline:1px dashed ${color}; outline-offset:1px`
+    : '2px solid white'
   return L.divIcon({
-    html: `<div style="background:${color};width:${size}px;height:${size}px;border-radius:9999px;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.35);"></div>`,
+    html: `<div style="background:${color};width:${size}px;height:${size}px;border-radius:9999px;border:${border};box-shadow:0 1px 3px rgba(0,0,0,0.35);"></div>`,
     className: 'dryad-site-marker',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2]
   })
 }
 
-// 경북 22개 시군 전체를 포괄하는 중심 좌표(안동 인근). 울릉도는 시야 밖.
-const GYEONGBUK_CENTER = [36.30, 128.65]
-const DEFAULT_ZOOM = 8
+// 경기 31개 시군 전체를 포괄하는 중심 좌표(용인·광주 인근).
+const GYEONGGI_CENTER = [37.40, 127.10]
+const DEFAULT_ZOOM = 9
 
 function FlyToSelected({ site }) {
   const map = useMap()
@@ -95,7 +99,7 @@ export default function MapView({ sites, selectedId, onSelect, allSitesCount }) 
   return (
     <div ref={containerRef} className="relative h-full w-full">
       <MapContainer
-        center={GYEONGBUK_CENTER}
+        center={GYEONGGI_CENTER}
         zoom={DEFAULT_ZOOM}
         scrollWheelZoom
         preferCanvas
@@ -119,13 +123,20 @@ export default function MapView({ sites, selectedId, onSelect, allSitesCount }) 
               <Marker
                 key={s.id}
                 position={[s.latitude, s.longitude]}
-                icon={makeMarkerIcon(s.risk_grade, isSelected)}
+                icon={makeMarkerIcon(s.risk_grade, isSelected, s._coord_approx)}
                 dryadGrade={s.risk_grade}
                 eventHandlers={{ click: () => onSelect(s.id) }}
               >
                 <Tooltip direction="top" offset={[0, -10]} opacity={1}>
                   <div className="text-xs">
-                    <div className="font-semibold text-slate-900">{s.name}</div>
+                    <div className="font-semibold text-slate-900">
+                      {s.name}
+                      {s._coord_approx && (
+                        <span className="ml-1 text-[10px] font-normal text-slate-400">
+                          (좌표 근사)
+                        </span>
+                      )}
+                    </div>
                     <div className="text-slate-500">
                       {s.city} · {TYPE_LABELS[s.type]} · {s.main_species}
                     </div>
@@ -178,6 +189,10 @@ function Legend({ total, shown }) {
       </div>
       <div className="mt-2 border-t border-slate-100 pt-1.5 text-[10px] text-slate-500">
         표시 {shown}개 / 전체 {total}개
+      </div>
+      <div className="mt-1 flex items-center gap-1.5 text-[9px] text-slate-400">
+        <span className="inline-block h-2.5 w-2.5 rounded-full border border-dashed border-slate-400 bg-slate-300" />
+        <span>점선 = 좌표 근사 (시군 중심·도로구간 평균)</span>
       </div>
     </div>
   )

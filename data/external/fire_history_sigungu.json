@@ -1,41 +1,270 @@
 {
-  "_summary": "경북 시도 단위 10년 평균 (130건/년, 1850.0ha/년) - 모든 시군에 공통 적용 (스텁 값, 확정 통계로 교체 필요)",
-  "fetched_at": "2026-05-27T00:00:00.000Z",
-  "source": "KOSIS 국가통계포털 - 시도별 산불발생 현황 (산림청 산불통계)",
-  "source_url": "https://kosis.kr/statHtml/statHtml.do?orgId=136&tblId=DT_136N_010002",
-  "note": "⚠️ 경북은 전국 최다 산불 발생 시도. 본 값은 초기 스텁(2016~2025 추정치) — KOSIS 시도 통계 재확인 후 교체 필요. 산림청 통계연보 시군별 데이터 연계 시 시군별 차별화 가능.",
-  "granularity": "sido",
+  "_summary": "경기 31개 시군 10년 실측 (총 1250건, 477.9ha)",
+  "fetched_at": "2026-05-28T10:55:31.790Z",
+  "source": "산림청 산불피해대장 (예년 2016~2025)",
+  "source_file": "예년(16~25)산불피해대장.xls",
+  "source_url": "https://www.forest.go.kr/",
+  "note": "✅ 시도 단위 KOSIS 통계가 아닌 산림청 산불피해대장 원본(개별 산불 사건 1,250건) 시군별 집계. 자치구 단위 데이터(수원 장안·성남 분당 등)는 시 단위로 합산.",
+  "granularity": "sigungu_actual",
   "reference_year": "2025",
   "average_period": "2016-2025 (10년)",
-  "gyeongbuk_totals": {
+  "gyeonggi_totals": {
     "count_2025": null,
     "area_2025_ha": null,
-    "count_10yr_avg": 130.0,
-    "area_10yr_avg_ha": 1850.0
+    "count_10yr_total": 1250,
+    "area_10yr_total_ha": 477.9,
+    "count_10yr_avg": 125,
+    "area_10yr_avg_ha": 47.8
   },
-  "score_formula": "frequency_score*0.6 + area_score*0.4 (frequency: 100건/년=100점, area: 1000ha/년=100점)",
+  "score_formula": "score = max(15, min(85, count_yr × 6 + area_ha_yr × 0.8)) — 시군 변별력 확보용 정규화",
   "by_sigun": {
-    "포항시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "경주시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "김천시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "안동시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "구미시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "영주시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "영천시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "상주시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "문경시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "경산시": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "의성군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "청송군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "영양군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "영덕군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "청도군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "고령군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "성주군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "칠곡군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "예천군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "봉화군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "울진군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" },
-    "울릉군": { "score": 100, "count_yr": 130.0, "area_ha_yr": 1850.0, "source": "경북 시도 평균 (스텁)" }
+    "수원시": {
+      "score": 15,
+      "count_yr": 0.8,
+      "area_ha_yr": 0.6,
+      "count_10yr_total": 8,
+      "area_10yr_total_ha": 5.98,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "성남시": {
+      "score": 15,
+      "count_yr": 2.4,
+      "area_ha_yr": 0.24,
+      "count_10yr_total": 24,
+      "area_10yr_total_ha": 2.42,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "의정부시": {
+      "score": 15,
+      "count_yr": 1.3,
+      "area_ha_yr": 0.14,
+      "count_10yr_total": 13,
+      "area_10yr_total_ha": 1.35,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "안양시": {
+      "score": 15,
+      "count_yr": 2.1,
+      "area_ha_yr": 0.25,
+      "count_10yr_total": 21,
+      "area_10yr_total_ha": 2.54,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "부천시": {
+      "score": 15,
+      "count_yr": 0.2,
+      "area_ha_yr": 0.04,
+      "count_10yr_total": 2,
+      "area_10yr_total_ha": 0.4,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "광명시": {
+      "score": 15,
+      "count_yr": 0.6,
+      "area_ha_yr": 0.04,
+      "count_10yr_total": 6,
+      "area_10yr_total_ha": 0.37,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "평택시": {
+      "score": 17,
+      "count_yr": 2.8,
+      "area_ha_yr": 0.68,
+      "count_10yr_total": 28,
+      "area_10yr_total_ha": 6.79,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "동두천시": {
+      "score": 15,
+      "count_yr": 2,
+      "area_ha_yr": 0.87,
+      "count_10yr_total": 20,
+      "area_10yr_total_ha": 8.69,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "안산시": {
+      "score": 15,
+      "count_yr": 1.9,
+      "area_ha_yr": 0.9,
+      "count_10yr_total": 19,
+      "area_10yr_total_ha": 9.02,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "고양시": {
+      "score": 31,
+      "count_yr": 5,
+      "area_ha_yr": 0.7,
+      "count_10yr_total": 50,
+      "area_10yr_total_ha": 7.01,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "과천시": {
+      "score": 15,
+      "count_yr": 1.2,
+      "area_ha_yr": 0.52,
+      "count_10yr_total": 12,
+      "area_10yr_total_ha": 5.23,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "구리시": {
+      "score": 15,
+      "count_yr": 1,
+      "area_ha_yr": 0.29,
+      "count_10yr_total": 10,
+      "area_10yr_total_ha": 2.88,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "남양주시": {
+      "score": 69,
+      "count_yr": 10.5,
+      "area_ha_yr": 7.67,
+      "count_10yr_total": 105,
+      "area_10yr_total_ha": 76.66,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "오산시": {
+      "score": 15,
+      "count_yr": 0.8,
+      "area_ha_yr": 0.11,
+      "count_10yr_total": 8,
+      "area_10yr_total_ha": 1.1,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "시흥시": {
+      "score": 20,
+      "count_yr": 3.2,
+      "area_ha_yr": 0.74,
+      "count_10yr_total": 32,
+      "area_10yr_total_ha": 7.43,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "군포시": {
+      "score": 15,
+      "count_yr": 1.7,
+      "area_ha_yr": 0.35,
+      "count_10yr_total": 17,
+      "area_10yr_total_ha": 3.51,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "의왕시": {
+      "score": 15,
+      "count_yr": 1.3,
+      "area_ha_yr": 0.21,
+      "count_10yr_total": 13,
+      "area_10yr_total_ha": 2.1,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "하남시": {
+      "score": 15,
+      "count_yr": 2.2,
+      "area_ha_yr": 1.27,
+      "count_10yr_total": 22,
+      "area_10yr_total_ha": 12.7,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "용인시": {
+      "score": 33,
+      "count_yr": 5.3,
+      "area_ha_yr": 0.95,
+      "count_10yr_total": 53,
+      "area_10yr_total_ha": 9.53,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "파주시": {
+      "score": 55,
+      "count_yr": 8.8,
+      "area_ha_yr": 3.19,
+      "count_10yr_total": 88,
+      "area_10yr_total_ha": 31.93,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "이천시": {
+      "score": 15,
+      "count_yr": 1.9,
+      "area_ha_yr": 0.5,
+      "count_10yr_total": 19,
+      "area_10yr_total_ha": 5.04,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "안성시": {
+      "score": 29,
+      "count_yr": 4.5,
+      "area_ha_yr": 2.02,
+      "count_10yr_total": 45,
+      "area_10yr_total_ha": 20.15,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "김포시": {
+      "score": 15,
+      "count_yr": 1.3,
+      "area_ha_yr": 0.5,
+      "count_10yr_total": 13,
+      "area_10yr_total_ha": 5.01,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "화성시": {
+      "score": 72,
+      "count_yr": 11.7,
+      "area_ha_yr": 2.27,
+      "count_10yr_total": 117,
+      "area_10yr_total_ha": 22.71,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "광주시": {
+      "score": 53,
+      "count_yr": 8.4,
+      "area_ha_yr": 3.01,
+      "count_10yr_total": 84,
+      "area_10yr_total_ha": 30.09,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "양주시": {
+      "score": 23,
+      "count_yr": 3.6,
+      "area_ha_yr": 1.49,
+      "count_10yr_total": 36,
+      "area_10yr_total_ha": 14.89,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "포천시": {
+      "score": 55,
+      "count_yr": 8.3,
+      "area_ha_yr": 6.39,
+      "count_10yr_total": 83,
+      "area_10yr_total_ha": 63.87,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "여주시": {
+      "score": 32,
+      "count_yr": 5,
+      "area_ha_yr": 2.51,
+      "count_10yr_total": 50,
+      "area_10yr_total_ha": 25.14,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "연천군": {
+      "score": 24,
+      "count_yr": 3.8,
+      "area_ha_yr": 1.72,
+      "count_10yr_total": 38,
+      "area_10yr_total_ha": 17.25,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "가평군": {
+      "score": 55,
+      "count_yr": 8.6,
+      "area_ha_yr": 4.55,
+      "count_10yr_total": 86,
+      "area_10yr_total_ha": 45.5,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    },
+    "양평군": {
+      "score": 79,
+      "count_yr": 12.8,
+      "area_ha_yr": 3.06,
+      "count_10yr_total": 128,
+      "area_10yr_total_ha": 30.61,
+      "source": "산림청 산불피해대장 2016~2025 (실측)"
+    }
   }
 }

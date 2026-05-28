@@ -138,23 +138,23 @@ export default function ComplaintUpload({ sites, onClose, onIngested }) {
             <div className="flex flex-col gap-1">
               <div>
                 <a
-                  href="/samples/demo_complaints_gyeongbuk.csv"
+                  href="/samples/demo_complaints_gyeonggi.csv"
                   download
                   className="inline-flex items-center gap-1 text-amber-800 hover:underline"
                 >
-                  📥 demo_complaints_gyeongbuk.csv
+                  📥 demo_complaints_gyeonggi.csv
                 </a>
                 <span className="ml-1.5 text-slate-500">
-                  — 50건, 22개 시군 일반 민원
+                  — 50건, 31개 시군 일반 민원
                 </span>
               </div>
               <div>
                 <a
-                  href="/samples/demo_highrisk_complaints_gyeongbuk.csv"
+                  href="/samples/demo_highrisk_complaints_gyeonggi.csv"
                   download
                   className="inline-flex items-center gap-1 text-red-700 hover:underline"
                 >
-                  📥 demo_highrisk_complaints_gyeongbuk.csv
+                  📥 demo_highrisk_complaints_gyeonggi.csv
                 </a>
                 <span className="ml-1.5 text-slate-500">
                   — 40건, 산불·재선충 집중 민원 (A등급 시연용)

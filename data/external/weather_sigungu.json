@@ -1,208 +1,285 @@
 {
-  "_summary": "22/22개 시군 (20260527 1100 발표 기준)",
-  "fetched_at": "2026-05-27T04:23:31.083Z",
+  "_summary": "30/31개 시군 (20260528 1700 발표 기준)",
+  "fetched_at": "2026-05-28T09:22:03.618Z",
   "source": "기상청 단기예보 조회서비스",
   "api_url": "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst",
-  "base_date": "20260527",
-  "base_time": "1100",
+  "base_date": "20260528",
+  "base_time": "1700",
   "by_sigun": {
-    "포항시": {
-      "nx": 102,
-      "ny": 94,
-      "maxTemp": 30,
-      "minHumidity": 40,
-      "maxWind": 4.4,
-      "totalRain": 7,
-      "score": 50
-    },
-    "경주시": {
-      "nx": 100,
-      "ny": 91,
-      "maxTemp": 29,
+    "수원시": {
+      "nx": 60,
+      "ny": 121,
+      "maxTemp": 28,
       "minHumidity": 35,
       "maxWind": 3.9,
-      "totalRain": 7,
-      "score": 42
+      "totalRain": 0,
+      "score": 59
     },
-    "김천시": {
-      "nx": 80,
-      "ny": 96,
-      "maxTemp": 28,
+    "성남시": {
+      "nx": 63,
+      "ny": 124,
+      "maxTemp": 30,
       "minHumidity": 35,
-      "maxWind": 4.2,
-      "totalRain": 2,
-      "score": 59
+      "maxWind": 3.9,
+      "totalRain": 0,
+      "score": 67
     },
-    "안동시": {
-      "nx": 91,
-      "ny": 106,
-      "maxTemp": 28,
-      "minHumidity": 30,
-      "maxWind": 4.9,
-      "totalRain": 4,
-      "score": 59
-    },
-    "구미시": {
-      "nx": 84,
-      "ny": 96,
-      "maxTemp": 28,
+    "의정부시": {
+      "nx": 61,
+      "ny": 130,
+      "maxTemp": 29,
       "minHumidity": 35,
-      "maxWind": 4.2,
-      "totalRain": 5,
+      "maxWind": 4,
+      "totalRain": 0,
       "score": 59
     },
-    "영주시": {
-      "nx": 89,
-      "ny": 111,
-      "maxTemp": 27,
+    "안양시": {
+      "nx": 59,
+      "ny": 123,
+      "maxTemp": 28,
       "minHumidity": 40,
       "maxWind": 3.8,
-      "totalRain": 2,
+      "totalRain": 0,
       "score": 59
     },
-    "영천시": {
-      "nx": 95,
-      "ny": 93,
-      "maxTemp": 29,
-      "minHumidity": 30,
-      "maxWind": 4.2,
-      "totalRain": 8,
-      "score": 42
-    },
-    "상주시": {
-      "nx": 81,
-      "ny": 102,
-      "maxTemp": 29,
-      "minHumidity": 30,
-      "maxWind": 4.4,
-      "totalRain": 3,
+    "부천시": {
+      "nx": 56,
+      "ny": 125,
+      "maxTemp": 28,
+      "minHumidity": 40,
+      "maxWind": 4.1,
+      "totalRain": 0,
       "score": 59
     },
-    "문경시": {
-      "nx": 81,
-      "ny": 106,
+    "광명시": {
+      "nx": 58,
+      "ny": 125,
       "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 4,
+      "totalRain": 0,
+      "score": 59
+    },
+    "평택시": {
+      "nx": 62,
+      "ny": 114,
+      "maxTemp": 30,
       "minHumidity": 35,
-      "maxWind": 5.1,
-      "totalRain": 2,
-      "score": 70
+      "maxWind": 4.2,
+      "totalRain": 0,
+      "score": 67
     },
-    "경산시": {
-      "nx": 91,
-      "ny": 90,
+    "동두천시": {
+      "nx": 61,
+      "ny": 132,
+      "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 4.2,
+      "totalRain": 0,
+      "score": 59
+    },
+    "안산시": {
+      "nx": 58,
+      "ny": 121,
+      "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 4.2,
+      "totalRain": 0,
+      "score": 59
+    },
+    "고양시": {
+      "nx": 57,
+      "ny": 128,
+      "maxTemp": 30,
+      "minHumidity": 40,
+      "maxWind": 4.3,
+      "totalRain": 0,
+      "score": 67
+    },
+    "과천시": {
+      "nx": 60,
+      "ny": 124,
+      "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 3.8,
+      "totalRain": 0,
+      "score": 59
+    },
+    "구리시": {
+      "nx": 62,
+      "ny": 127,
       "maxTemp": 30,
       "minHumidity": 30,
-      "maxWind": 3.8,
-      "totalRain": 6,
-      "score": 50
-    },
-    "의성군": {
-      "nx": 90,
-      "ny": 101,
-      "maxTemp": 29,
-      "minHumidity": 30,
-      "maxWind": 4.6,
-      "totalRain": 5,
-      "score": 59
-    },
-    "청송군": {
-      "nx": 96,
-      "ny": 103,
-      "maxTemp": 28,
-      "minHumidity": 30,
-      "maxWind": 4.4,
-      "totalRain": 6,
-      "score": 42
-    },
-    "영양군": {
-      "nx": 97,
-      "ny": 108,
-      "maxTemp": 25,
-      "minHumidity": 35,
-      "maxWind": 4.3,
-      "totalRain": 5,
-      "score": 50
-    },
-    "영덕군": {
-      "nx": 102,
-      "ny": 103,
-      "maxTemp": 26,
-      "minHumidity": 45,
       "maxWind": 4,
-      "totalRain": 7,
-      "score": 22
+      "totalRain": 0,
+      "score": 67
     },
-    "청도군": {
-      "nx": 91,
-      "ny": 86,
-      "maxTemp": 29,
+    "남양주시": {
+      "nx": 64,
+      "ny": 128,
+      "maxTemp": 30,
       "minHumidity": 35,
-      "maxWind": 3.1,
-      "totalRain": 4,
+      "maxWind": 3.8,
+      "totalRain": 0,
+      "score": 67
+    },
+    "오산시": {
+      "nx": 62,
+      "ny": 118,
+      "maxTemp": 30,
+      "minHumidity": 35,
+      "maxWind": 4,
+      "totalRain": 0,
+      "score": 67
+    },
+    "시흥시": {
+      "nx": 57,
+      "ny": 123,
+      "maxTemp": 29,
+      "minHumidity": 45,
+      "maxWind": 4.4,
+      "totalRain": 0,
+      "score": 48
+    },
+    "군포시": {
+      "nx": 59,
+      "ny": 122,
+      "maxTemp": 28,
+      "minHumidity": 40,
+      "maxWind": 4.1,
+      "totalRain": 0,
       "score": 59
     },
-    "고령군": {
-      "nx": 83,
-      "ny": 87,
+    "의왕시": {
+      "nx": 60,
+      "ny": 122,
       "maxTemp": 29,
-      "minHumidity": 30,
-      "maxWind": 3,
-      "totalRain": 7,
-      "score": 42
+      "minHumidity": 40,
+      "maxWind": 3.9,
+      "totalRain": 0,
+      "score": 59
     },
-    "성주군": {
-      "nx": 83,
-      "ny": 91,
-      "maxTemp": 28,
+    "하남시": {
+      "nx": 63,
+      "ny": 126,
+      "maxTemp": 31,
+      "minHumidity": 35,
+      "maxWind": 3.8,
+      "totalRain": 0,
+      "score": 67
+    },
+    "용인시": {
+      "nx": 64,
+      "ny": 119,
+      "maxTemp": 30,
       "minHumidity": 35,
       "maxWind": 4.2,
-      "totalRain": 8,
-      "score": 42
+      "totalRain": 0,
+      "score": 67
     },
-    "칠곡군": {
-      "nx": 85,
-      "ny": 93,
-      "maxTemp": 29,
-      "minHumidity": 35,
-      "maxWind": 4.3,
-      "totalRain": 9,
-      "score": 42
-    },
-    "예천군": {
-      "nx": 86,
-      "ny": 107,
-      "maxTemp": 29,
-      "minHumidity": 30,
-      "maxWind": 5,
-      "totalRain": 2,
-      "score": 70
-    },
-    "봉화군": {
-      "nx": 90,
-      "ny": 113,
-      "maxTemp": 27,
+    "파주시": {
+      "nx": 56,
+      "ny": 131,
+      "maxTemp": 28,
       "minHumidity": 40,
-      "maxWind": 3.5,
-      "totalRain": 1,
+      "maxWind": 4.6,
+      "totalRain": 0,
       "score": 59
     },
-    "울진군": {
-      "nx": 102,
-      "ny": 115,
-      "maxTemp": 24,
-      "minHumidity": 55,
-      "maxWind": 4.1,
-      "totalRain": 1,
-      "score": 28
+    "이천시": {
+      "nx": 68,
+      "ny": 121,
+      "error": "HTTP 429"
     },
-    "울릉군": {
-      "nx": 127,
-      "ny": 127,
-      "maxTemp": 25,
-      "minHumidity": 60,
-      "maxWind": 5.4,
-      "totalRain": 6,
-      "score": 22
+    "안성시": {
+      "nx": 65,
+      "ny": 115,
+      "maxTemp": 30,
+      "minHumidity": 35,
+      "maxWind": 4.1,
+      "totalRain": 0,
+      "score": 67
+    },
+    "김포시": {
+      "nx": 55,
+      "ny": 128,
+      "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 4.9,
+      "totalRain": 0,
+      "score": 59
+    },
+    "화성시": {
+      "nx": 57,
+      "ny": 119,
+      "maxTemp": 29,
+      "minHumidity": 45,
+      "maxWind": 4.2,
+      "totalRain": 0,
+      "score": 48
+    },
+    "광주시": {
+      "nx": 65,
+      "ny": 123,
+      "maxTemp": 30,
+      "minHumidity": 35,
+      "maxWind": 4.1,
+      "totalRain": 0,
+      "score": 67
+    },
+    "양주시": {
+      "nx": 61,
+      "ny": 131,
+      "maxTemp": 29,
+      "minHumidity": 40,
+      "maxWind": 4.1,
+      "totalRain": 0,
+      "score": 59
+    },
+    "포천시": {
+      "nx": 64,
+      "ny": 134,
+      "maxTemp": 31,
+      "minHumidity": 35,
+      "maxWind": 3.9,
+      "totalRain": 0,
+      "score": 67
+    },
+    "여주시": {
+      "nx": 71,
+      "ny": 122,
+      "maxTemp": 31,
+      "minHumidity": 35,
+      "maxWind": 3.9,
+      "totalRain": 0,
+      "score": 67
+    },
+    "연천군": {
+      "nx": 61,
+      "ny": 138,
+      "maxTemp": 28,
+      "minHumidity": 35,
+      "maxWind": 4.4,
+      "totalRain": 0,
+      "score": 59
+    },
+    "가평군": {
+      "nx": 69,
+      "ny": 133,
+      "maxTemp": 29,
+      "minHumidity": 35,
+      "maxWind": 4,
+      "totalRain": 0,
+      "score": 59
+    },
+    "양평군": {
+      "nx": 69,
+      "ny": 125,
+      "maxTemp": 30,
+      "minHumidity": 35,
+      "maxWind": 3.8,
+      "totalRain": 0,
+      "score": 67
     }
   }
 }

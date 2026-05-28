@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
 import PriorityTable from './components/PriorityTable.jsx'
@@ -11,16 +11,12 @@ import ComplaintUpload from './components/ComplaintUpload.jsx'
 import ScoringInfoModal from './components/ScoringInfoModal.jsx'
 import DataFreshnessModal from './components/DataFreshnessModal.jsx'
 import { DATA_FRESHNESS, ageLabel } from './lib/dataFreshness.js'
-import {
-  SITES,
-  INITIAL_RECORDS,
-  REAL_COUNT,
-  SAMPLE_COUNT
-} from './data/loadSites.js'
+import { useSites, INITIAL_RECORDS } from './data/loadSites.js'
 import { enrichSite, applyComplaintBonus } from './lib/risk.js'
 import { recommendActions } from './lib/recommend.js'
 
 export default function App() {
+  const { sites: SITES, realCount: REAL_COUNT, sampleCount: SAMPLE_COUNT, loading: sitesLoading } = useSites()
   const [uploadedSites, setUploadedSites] = useState([])
   // 민원 누적 (브라우저 메모리) — enrichedAll에서 사용하므로 먼저 선언
   const [complaintsBySite, setComplaintsBySite] = useState({})
@@ -30,7 +26,7 @@ export default function App() {
     const seen = new Set(SITES.map((s) => s.id))
     const extra = uploadedSites.filter((s) => !seen.has(s.id))
     return [...SITES, ...extra]
-  }, [uploadedSites])
+  }, [SITES, uploadedSites])
 
   const enrichedAll = useMemo(() => {
     const base = allSites.map(enrichSite)
@@ -47,10 +43,13 @@ export default function App() {
     query: ''
   })
   const [records, setRecords] = useState(INITIAL_RECORDS)
-  const [selectedId, setSelectedId] = useState(
-    [...enrichedAll].sort((a, b) => b.total_risk_score - a.total_risk_score)[0]
-      ?.id || null
-  )
+  const [selectedId, setSelectedId] = useState(null)
+  // 사이트 로딩 완료 시 최고 위험도 사이트 자동 선택 (사용자가 아직 클릭 안 했을 때만)
+  useEffect(() => {
+    if (selectedId || sitesLoading || enrichedAll.length === 0) return
+    const top = [...enrichedAll].sort((a, b) => b.total_risk_score - a.total_risk_score)[0]
+    if (top) setSelectedId(top.id)
+  }, [selectedId, sitesLoading, enrichedAll])
   const [modalOpen, setModalOpen] = useState(false)
   const [csvOpen, setCsvOpen] = useState(false)
   const [complaintOpen, setComplaintOpen] = useState(false)
@@ -132,7 +131,7 @@ export default function App() {
         <aside className="col-span-4 flex flex-col overflow-hidden border-r border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-4 py-3">
             <div className="text-xs font-semibold text-slate-700">
-              경북 통합 현황
+              경기 통합 현황
             </div>
             <div className="text-[10px] text-slate-400">
               샘플 데이터 · 발표 시연용 (실제 운영 시 API 연동)

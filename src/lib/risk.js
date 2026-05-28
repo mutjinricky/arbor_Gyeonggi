@@ -1,6 +1,6 @@
 // 종합 위험도 = 기상스트레스*0.25 + 산불위험*0.20 + 식생수종*0.15
 //             + 토양*0.10 + 관리공백*0.20 + 피해이력*0.10
-// 출처: 기획서 9.1 (드라이어드 경북 MVP)
+// 출처: 기획서 9.1 (드라이어드 경기 MVP)
 // "민원·피해 이력"은 민원 데이터 접근성 한계로 "피해 이력"(과거 산불·병해 누적)으로 좁힘.
 
 export const RISK_WEIGHTS = {
@@ -24,10 +24,16 @@ export function calcTotalRisk(risk) {
   return Math.round(sum * 10) / 10
 }
 
+// 등급 임계값 — 기획서 9.2 그대로 사용.
+// 경기 기본 데이터는 산불·홍수 위험이 낮은 시도라 종합점수가 36~61에 집중되어
+// 기본 상태에서 A·B 등급이 거의 없는 것이 자연스러운 분포 (정직).
+// 시연용 임팩트는 demo_highrisk_*.csv 업로드 + 민원 가산점으로 자연스럽게 생성.
+export const GRADE_THRESHOLDS = { A: 80, B: 60, C: 40 }
+
 export function riskGrade(score) {
-  if (score >= 80) return 'A'
-  if (score >= 60) return 'B'
-  if (score >= 40) return 'C'
+  if (score >= GRADE_THRESHOLDS.A) return 'A'
+  if (score >= GRADE_THRESHOLDS.B) return 'B'
+  if (score >= GRADE_THRESHOLDS.C) return 'C'
   return 'D'
 }
 

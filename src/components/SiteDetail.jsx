@@ -165,6 +165,8 @@ export default function SiteDetail({ site, records, complaints = [], cityComplai
         />
       </Section>
 
+      <ExtendedDataSection site={site} />
+
       <Section
         title="위험도 구성"
         hint="요인별 데이터 출처는 우측 배지 참고"
@@ -444,6 +446,175 @@ function SourceLegend({ code }) {
         {SOURCE_TOOLTIPS[code]}
       </span>
     </span>
+  )
+}
+
+// 사이트별 추가 메타데이터 표시 (경기기후플랫폼·SDR·도시숲표준지·VWorld PNU·집계 정보)
+function ExtendedDataSection({ site }) {
+  const items = []
+  // 경기기후플랫폼
+  if (site._tree_canopy_cvg != null) {
+    items.push({
+      label: '수관 폐쇄율',
+      value: (site._tree_canopy_cvg * 100).toFixed(1) + '%',
+      source: '경기기후플랫폼',
+      hint: '0% = 완전 노출 · 100% = 완전 폐쇄. 식생 점수에 가중'
+    })
+  }
+  if (site._tree_canopy_avg_hgt != null) {
+    items.push({
+      label: '평균 수목 높이',
+      value: site._tree_canopy_avg_hgt.toFixed(1) + ' m',
+      source: '경기기후플랫폼'
+    })
+  }
+  if (site._forest_carbon_uptake != null) {
+    items.push({
+      label: '산림 탄소흡수량',
+      value: site._forest_carbon_uptake.toFixed(3) + ' t CO₂/yr',
+      source: '경기기후플랫폼',
+      hint: 'ESG·NDC 정량화 (격자 단위)'
+    })
+  }
+  if (site._emd_park_score != null) {
+    items.push({
+      label: '읍면동 공원 종합점수',
+      value: site._emd_park_score.toFixed(1) + ' / 100',
+      source: '경기기후플랫폼',
+      hint: '4,120개 공원 평가 (관리공백 가산에 반영)'
+    })
+  }
+  if (site._flood_risk_idx != null) {
+    items.push({
+      label: '시군 홍수위험 지수',
+      value: site._flood_risk_idx.toFixed(3) + ' / 1.0',
+      source: '경기기후플랫폼',
+      hint: '피해이력 점수에 40% 가중'
+    })
+  }
+  if (site._landslide_grade1) {
+    items.push({
+      label: '산사태 1등급구역',
+      value: '⚠️ 해당',
+      source: '경기기후플랫폼',
+      hint: '토양 점수 +20',
+      danger: true
+    })
+  } else if (site._landslide_weak) {
+    items.push({
+      label: '산사태 취약지역',
+      value: '⚠️ 해당',
+      source: '경기기후플랫폼',
+      hint: '토양 점수 +10',
+      danger: true
+    })
+  }
+  // SDR (밀도 지표)
+  if (site._sdr_density != null) {
+    items.push({
+      label: 'SDR (밀도)',
+      value:
+        site._sdr_density +
+        ' ' +
+        (site._sdr_unit || '본/m') +
+        (site._sdr_adjustment > 0 ? ` (식생 +${site._sdr_adjustment})` : site._sdr_adjustment < 0 ? ` (${site._sdr_adjustment})` : ''),
+      source: 'ETL 계산',
+      hint: '본수/길이 또는 본수/면적 — 과밀 시 식생 취약성 ↑',
+      danger: site._sdr_adjustment > 0
+    })
+  }
+  // 도시숲표준지 (파주)
+  if (site._vitality_grade != null) {
+    items.push({
+      label: '수목 활력도 등급',
+      value: site._vitality_grade + ' / 5',
+      source: '도시숲표준지',
+      hint: '1=최상 · 5=고사 직전. 식생 점수에 직접 반영'
+    })
+  }
+  if (site._biodiversity_grade != null) {
+    items.push({
+      label: '종다양성 등급',
+      value: site._biodiversity_grade + ' / 5',
+      source: '도시숲표준지'
+    })
+  }
+  if (site._mortality_grade != null) {
+    items.push({
+      label: '고사율 등급',
+      value: site._mortality_grade + ' / 5',
+      source: '도시숲표준지',
+      hint: '피해이력 점수에 반영'
+    })
+  }
+  if (site._drainage_grade != null) {
+    items.push({
+      label: '배수 등급',
+      value: site._drainage_grade + ' / 5',
+      source: '도시숲표준지',
+      hint: '토양 점수에 반영'
+    })
+  }
+  // VWorld PNU
+  if (site._pnu) {
+    items.push({
+      label: '정밀 PNU',
+      value: site._pnu,
+      source: 'VWorld 지오코딩',
+      hint: '19자리 지번코드. 사이트별 정밀 매핑'
+    })
+  }
+  // 집계 정보 (가로수)
+  if (site._tree_count != null) {
+    items.push({
+      label: '집계 본수',
+      value: site._tree_count.toLocaleString() + '그루',
+      source: site.source_dataset
+    })
+  }
+  if (site._mean_dbh_cm != null) {
+    items.push({
+      label: '평균 흉고직경',
+      value: site._mean_dbh_cm + ' cm',
+      source: '산림청 가로수 현황'
+    })
+  }
+  if (site._species_mix) {
+    items.push({
+      label: '수종 분포 (상위 3)',
+      value: site._species_mix,
+      source: site.source_dataset
+    })
+  }
+  if (items.length === 0) return null
+  return (
+    <Section title="추가 분석 데이터" hint="경기기후플랫폼·도시숲표준지·VWorld·집계 메타">
+      <ul className="space-y-1.5">
+        {items.map((it, idx) => (
+          <li
+            key={idx}
+            className={`rounded-md border px-2.5 py-1.5 text-[11px] ${
+              it.danger
+                ? 'border-red-200 bg-red-50/40'
+                : 'border-slate-200 bg-white'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-slate-700">{it.label}</span>
+              <span className={`tabular-nums font-semibold ${it.danger ? 'text-red-700' : 'text-slate-900'}`}>
+                {it.value}
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+              <span>{it.hint || ''}</span>
+              <span className="rounded-sm bg-slate-100 px-1 py-px font-medium text-slate-500">
+                {it.source}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }
 

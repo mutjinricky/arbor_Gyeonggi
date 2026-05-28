@@ -33,7 +33,7 @@ for (const { md, pdf } of inputs) {
           headerTemplate: '<div></div>',
           footerTemplate: `
             <div style="font-size:8pt; width:100%; padding:0 16mm; color:#94a3b8; display:flex; justify-content:space-between;">
-              <span>DRYAD · 경북 AI 수목관리 의사결정 대시보드</span>
+              <span>DRYAD · 경기 AI 수목관리 의사결정 대시보드</span>
               <span><span class="pageNumber"></span> / <span class="totalPages"></span></span>
             </div>
           `

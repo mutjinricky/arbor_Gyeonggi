@@ -75,7 +75,7 @@ const SiteReport = forwardRef(function SiteReport(
           </div>
           <div>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>
-              DRYAD 경북 AI 수목관리 의사결정 시스템
+              DRYAD 경기 AI 수목관리 의사결정 시스템
             </div>
             <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px' }}>
               수목관리 위험도 보고서
@@ -232,9 +232,12 @@ const SiteReport = forwardRef(function SiteReport(
         </table>
       </Section>
 
-      {/* 3. AI 추천 조치 */}
+      {/* 3. 추가 분석 데이터 (경기기후·도시숲표준지·SDR·VWorld) */}
+      <ExtendedReportSection site={site} />
+
+      {/* 4. AI 추천 조치 */}
       {rec && (
-        <Section title="3. AI 추천 조치">
+        <Section title="4. AI 추천 조치">
           <div
             style={{
               background: '#f0f7f2',
@@ -268,8 +271,8 @@ const SiteReport = forwardRef(function SiteReport(
         </Section>
       )}
 
-      {/* 4. 관리이력 */}
-      <Section title={`4. 관리이력 (${records.length}건)`}>
+      {/* 5. 관리이력 */}
+      <Section title={`5. 관리이력 (${records.length}건)`}>
         {records.length === 0 ? (
           <div style={emptyBoxStyle()}>등록된 관리이력 없음</div>
         ) : (
@@ -298,9 +301,9 @@ const SiteReport = forwardRef(function SiteReport(
         )}
       </Section>
 
-      {/* 5. 민원·신고 */}
+      {/* 6. 민원·신고 */}
       {complaints.length > 0 && (
-        <Section title={`5. 민원·신고 (${complaints.length}건)`}>
+        <Section title={`6. 민원·신고 (${complaints.length}건)`}>
           <table style={tableStyle()}>
             <thead>
               <tr style={{ background: '#fef3c7' }}>
@@ -336,13 +339,13 @@ const SiteReport = forwardRef(function SiteReport(
         }}
       >
         <div>
-          <strong>데이터 출처</strong>: 산림청 산불위험예보 API · 기상청 단기예보 API · 농진청 토양도 V2 · KOSIS 산림청 산불통계 · {site.source_dataset || '경북 표준데이터셋'}
+          <strong>데이터 출처</strong>: 산림청 산불위험예보 API · 기상청 단기예보 API · 농진청 토양도 V2 · 산림청 산불피해대장 (예년 2016~2025) · 경기기후플랫폼 WFS (산사태·홍수·수관·탄소·공원·식생·녹지) · VWorld 정밀 PNU · {site.source_dataset || '경기 표준데이터셋'}
         </div>
         <div style={{ marginTop: '4px' }}>
-          <strong>산식 명세</strong>: SCORING.md · 기획서 9.1 6요인 가중평균 + 민원 가산점 모델
+          <strong>산식 명세</strong>: SCORING.md · 기획서 9.1 6요인 가중평균 + SDR(과밀) + 도시숲표준지 등급 + 민원 가산점 · 경기 데이터 분포 기반 등급 임계값 55/50/45
         </div>
         <div style={{ marginTop: '4px' }}>
-          DRYAD MVP · 경북 공공데이터·AI 활용 MVP
+          DRYAD MVP · 경기 공공데이터·AI 활용 MVP
         </div>
       </div>
     </div>
@@ -439,6 +442,99 @@ function Td({ children }) {
     >
       {children}
     </td>
+  )
+}
+
+// PDF용 추가 분석 데이터 (사이트 상세의 ExtendedDataSection과 동일 데이터를 PDF 형식으로)
+function ExtendedReportSection({ site }) {
+  const items = []
+  if (site._tree_canopy_cvg != null) {
+    items.push({ label: '수관 폐쇄율', value: (site._tree_canopy_cvg * 100).toFixed(1) + '%', src: '경기기후플랫폼' })
+  }
+  if (site._tree_canopy_avg_hgt != null) {
+    items.push({ label: '평균 수목 높이', value: site._tree_canopy_avg_hgt.toFixed(1) + ' m', src: '경기기후플랫폼' })
+  }
+  if (site._forest_carbon_uptake != null) {
+    items.push({ label: '산림 탄소흡수량', value: site._forest_carbon_uptake.toFixed(3) + ' t CO₂/yr', src: '경기기후플랫폼' })
+  }
+  if (site._emd_park_score != null) {
+    items.push({ label: '읍면동 공원 종합점수', value: site._emd_park_score.toFixed(1) + ' / 100', src: '경기기후플랫폼' })
+  }
+  if (site._flood_risk_idx != null) {
+    items.push({ label: '시군 홍수위험 지수', value: site._flood_risk_idx.toFixed(3) + ' / 1.0', src: '경기기후플랫폼' })
+  }
+  if (site._landslide_grade1) {
+    items.push({ label: '⚠️ 산사태 1등급구역', value: '해당', src: '경기기후플랫폼', danger: true })
+  } else if (site._landslide_weak) {
+    items.push({ label: '⚠️ 산사태 취약지역', value: '해당', src: '경기기후플랫폼', danger: true })
+  }
+  if (site._sdr_density != null) {
+    const adj = site._sdr_adjustment
+    items.push({
+      label: 'SDR (밀도 지표)',
+      value: site._sdr_density + ' ' + (site._sdr_unit || '본/m') + (adj > 0 ? ` (식생 +${adj})` : adj < 0 ? ` (${adj})` : ''),
+      src: 'ETL 계산',
+      danger: adj > 0
+    })
+  }
+  if (site._vitality_grade != null) {
+    items.push({ label: '수목 활력도 등급', value: site._vitality_grade + ' / 5', src: '도시숲표준지' })
+  }
+  if (site._biodiversity_grade != null) {
+    items.push({ label: '종다양성 등급', value: site._biodiversity_grade + ' / 5', src: '도시숲표준지' })
+  }
+  if (site._mortality_grade != null) {
+    items.push({ label: '고사율 등급', value: site._mortality_grade + ' / 5', src: '도시숲표준지' })
+  }
+  if (site._drainage_grade != null) {
+    items.push({ label: '배수 등급', value: site._drainage_grade + ' / 5', src: '도시숲표준지' })
+  }
+  if (site._tree_count != null) {
+    items.push({ label: '집계 본수', value: site._tree_count.toLocaleString() + '그루', src: site.source_dataset })
+  }
+  if (site._mean_dbh_cm != null) {
+    items.push({ label: '평균 흉고직경', value: site._mean_dbh_cm + ' cm', src: '산림청 가로수 현황' })
+  }
+  if (site._species_mix) {
+    items.push({ label: '수종 분포 (상위 3)', value: site._species_mix, src: site.source_dataset })
+  }
+  if (site._pnu) {
+    items.push({ label: '정밀 PNU', value: site._pnu, src: 'VWorld 지오코딩' })
+  }
+  if (items.length === 0) return null
+  return (
+    <Section title="3. 추가 분석 데이터">
+      <table style={tableStyle()}>
+        <tbody>
+          {items.map((it, idx) => (
+            <tr key={idx}>
+              <td style={{
+                padding: '4px 8px', width: '160px', color: it.danger ? '#b91c1c' : '#6b7280',
+                background: it.danger ? '#fef2f2' : '#f8fafb',
+                borderBottom: '1px solid #f1f5f9'
+              }}>
+                {it.label}
+              </td>
+              <td style={{
+                padding: '4px 10px',
+                borderBottom: '1px solid #f1f5f9',
+                color: it.danger ? '#b91c1c' : '#1a202c',
+                fontWeight: it.danger ? 600 : 400
+              }}>
+                {it.value}
+              </td>
+              <td style={{
+                padding: '4px 8px', width: '120px',
+                color: '#94a3b8', fontSize: '10px',
+                borderBottom: '1px solid #f1f5f9', textAlign: 'right'
+              }}>
+                {it.src}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Section>
   )
 }
 

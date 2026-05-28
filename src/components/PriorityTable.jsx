@@ -91,7 +91,17 @@ export default function PriorityTable({
                 >
                   <Td className="font-semibold text-slate-700">{i + 1}</Td>
                   <Td>
-                    <div className="font-medium text-slate-900">{s.name}</div>
+                    <div className="flex items-center gap-1 font-medium text-slate-900">
+                      {s.name}
+                      {s._coord_approx && (
+                        <span
+                          title="좌표 근사 — 원본 데이터에 좌표 없거나 부정확하여 시군 중심·도로구간 평균 좌표 사용"
+                          className="inline-flex items-center rounded-sm border border-slate-300 bg-slate-50 px-1 text-[9px] font-semibold text-slate-500"
+                        >
+                          ≈
+                        </span>
+                      )}
+                    </div>
                     <div className="text-[10px] text-slate-500">
                       {s.city} · {s.main_species}
                     </div>
